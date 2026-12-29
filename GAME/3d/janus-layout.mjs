@@ -1,0 +1,2 @@
+export const floors=Object.freeze([{id:'B6',name:'Stase',next:'B5'},{id:'B5',name:'Médical',next:'B4'},{id:'B4',name:'Robotique',next:'B3'},{id:'B3',name:'Recherche',next:'B2'},{id:'B2',name:'Confinement',next:'B1'},{id:'B1',name:'Sécurité',next:'B0'},{id:'B0',name:'Surface',next:null}]);
+export function canTravel(from,to,unlocked){return floors.some(f=>(f.id===from&&f.next===to||f.id===to&&f.next===from))&&unlocked.includes(to);}
