@@ -1,0 +1,4 @@
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+export function createDirector(){return {tension:0,cooldown:0,sequence:0};}
+// Deterministic pacing. Events are suggestions to an engine, not spawned actors.
+export function stepDirector(s,{seconds=1,darkness=0,isolation=0,stress=0,danger=false,safe=false,intensity=1}={}){if(![seconds,darkness,isolation,stress,intensity].every(Number.isFinite)||seconds<0||[darkness,isolation,stress,intensity].some(x=>x<0||x>1))throw Error('Invalid director input');const tension=clamp(s.tension+seconds*(safe?-3:danger?2:(darkness+isolation+stress)*intensity-.6),0,100);let cooldown=Math.max(0,s.cooldown-seconds),event=null,sequence=s.sequence;if(!safe&&!danger&&intensity>0&&cooldown===0&&tension>=40){event=tension>=75?'DISTANT_MANIFESTATION':'AMBIENT_ANOMALY';cooldown=event==='DISTANT_MANIFESTATION'?90:45;sequence++;}return {state:{tension,cooldown,sequence},event};}
