@@ -1,0 +1,4 @@
+export function createInventory(capacity=20){if(!Number.isFinite(capacity)||capacity<=0)throw Error('Invalid capacity');return {capacity,items:[]};}
+export const weight=s=>s.items.reduce((n,x)=>n+x.mass*x.count,0);
+export function add(s,item,count=1){if(typeof item.id!=='string'||!item.id||!Number.isFinite(item.mass)||item.mass<=0||!Number.isSafeInteger(count)||count<=0)throw Error('Invalid item');const old=s.items.find(x=>x.id===item.id);if(old&&old.mass!==item.mass)throw Error('Item mismatch');if(weight(s)+item.mass*count>s.capacity)throw Error('Over capacity');return {...s,items:old?s.items.map(x=>x.id===item.id?{...x,count:x.count+count}:x):[...s.items,{id:item.id,mass:item.mass,count}]};}
+export function remove(s,id,count=1){const old=s.items.find(x=>x.id===id);if(!old||!Number.isSafeInteger(count)||count<=0||count>old.count)throw Error('Unavailable item');return {...s,items:s.items.map(x=>x.id===id?{...x,count:x.count-count}:x).filter(x=>x.count>0)};}
