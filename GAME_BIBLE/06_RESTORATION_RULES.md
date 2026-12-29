@@ -1,0 +1,5 @@
+# Contrat de restauration
+Variables distinctes : dossiers résolus, âmes libérées, surface restaurée, intégrité des ancrages, ancrages artificiels, autorité du Gardien, état global. Le pourcentage de restauration ne doit pas être confondu avec le taux de complétion des dossiers.
+Invariant canonique : après la succession du Gardien, la restauration à 100% par libération des âmes sans ancrage de remplacement déclenche la convergence mondiale. Les alternatives proposées doivent préserver ce paradoxe, et ne jamais annuler silencieusement ses conséquences.
+Chaque libération est idempotente et enregistrée par ID. Les effets territoriaux sont recalculables depuis la sauvegarde. Un changement de couche ne doit pas déplacer le joueur dans un volume solide. Les indices déjà découverts restent consultables après restauration.
+Tests à écrire : libération répétée, sauvegarde avant/après, dernière âme, seuil 99/100, restauration locale, ancrage de remplacement, choix de maintien, reprise après interruption, ordre différent des dossiers, cohérence des factions et accès aux lieux.
