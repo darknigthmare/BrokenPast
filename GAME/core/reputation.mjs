@@ -1,0 +1,4 @@
+export const factions=Object.freeze(['VEILLEURS','RENEGATS','AETERNA','SEUIL','CONSERVATEURS','PELERINS','RECUPERATEURS','SANS_VOIX','EXILES','BATISSEURS']);
+export function createReputation(){return {scores:Object.fromEntries(factions.map(id=>[id,0])),applied:[]};}
+export function applyEvent(s,event){if(typeof event.id!=='string'||!event.id||!event.effects||Object.entries(event.effects).some(([id,n])=>!factions.includes(id)||!Number.isFinite(n)))throw Error('Invalid reputation event');if(s.applied.includes(event.id))return s;const scores={...s.scores};for(const [id,n] of Object.entries(event.effects))scores[id]=Math.max(-100,Math.min(100,scores[id]+n));return {scores,applied:[...s.applied,event.id]};}
+export function attitude(s,id){if(!factions.includes(id))throw Error('Unknown faction');const n=s.scores[id];return n>=60?'ALLY':n>=20?'FRIENDLY':n<=-60?'HOSTILE':n<=-20?'WARY':'NEUTRAL';}
