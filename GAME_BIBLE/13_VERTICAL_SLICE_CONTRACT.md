@@ -1,0 +1,3 @@
+# Vertical slice — contrats techniques
+BP000 est le dossier tutoriel. Les trois preuves sont registre, terminal et brancard; une hypothèse incorrecte est récupérable. La libération appelle le moteur de restauration seulement après résolution. Le compagnon donne priorité au danger, puis récupération, conversation sûre et ordre. Sauvegarde JSON versionnée avec validation du monde; validation complète des états d'enquête et du robot encore nécessaire.
+Les pourcentages du prototype pondèrent chaque âme également, contrairement à la future restauration territoriale qui devra pondérer surfaces et ancrages. Ne pas confondre le monde tutoriel à une âme et le monde complet. Aucun rendu 3D, dialogue vocal, navigation physique ou IA avancée n'est encore fourni.
