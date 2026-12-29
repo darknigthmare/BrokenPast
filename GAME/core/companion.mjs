@@ -1,0 +1,3 @@
+export function createCompanion(){return {mode:'FOLLOW',battery:100,stress:0,trust:0};}
+const clamp=n=>Math.max(0,Math.min(100,n));
+export function tick(c,{danger=false,safe=false,dialogue=false,seconds=1,order='FOLLOW'}={}){if(!Number.isFinite(seconds)||seconds<0)throw Error('Invalid duration');if(!['FOLLOW','WAIT','SCOUT','SCAN','INTERACT'].includes(order))throw Error('Invalid order');const mode=danger?'EVADE':c.battery<=5?'RECOVER':safe&&dialogue?'CONVERSE':order;return {...c,mode,battery:clamp(c.battery-seconds*.02),stress:clamp(c.stress+seconds*(danger?2:safe?(dialogue?-2:-.5):.1)),trust:clamp(c.trust+(safe&&dialogue&&!danger?seconds*.05:0))};}
