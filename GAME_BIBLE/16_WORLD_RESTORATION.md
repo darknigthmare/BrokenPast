@@ -1,0 +1,5 @@
+# World restoration — production contract
+Separate soul count, weighted physical restoration, containment, utilities, security and population. Each territory has stable IDs and weighted soul anchors. Phases: corrupted, partial, restored, recolonized, convergence. Recolonization requires restored terrain and viable utilities/security. Convergence overrides local phase after naive global restoration and succession.
+Visual transitions require geometry variants, collision clearance, navmesh refresh, audio crossfade, lighting, foliage and persistence. Preserve personal effects and discovered evidence. No resurrection.
+Earth Centralisation integration proposed: consume geographic base via versioned adapter, keep infernal variants and restoration state in BrokenPast. Repository compatibility not yet audited.
+Prototype limitations: no geometry, migration simulation, streaming or actual utility network; weights are design inputs, not measured surface areas. Settlement threshold 75 is provisional. Domain tests added; execution not verified.
