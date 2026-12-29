@@ -1,0 +1,5 @@
+# Equipment, memory and weather
+Inventory tracks unique item IDs, stacks and mass capacity. Proposed equipment: JANUS spectrometer, multispectral camera, navigation terminal, exploration beacon, experimental anchor, clothing and defensive gear. No mesh, equipment slots, item ownership validation or consumable integration yet.
+Memory fragments M01 childhood, M02 stranger, M03 tests, M04 laboratory, M05 patient, M06 threshold, M07 predecessor, M08 disagreement, M09 ZERO, M10 sleep, M11 chains, M12 inheritance. Chapter gates protect spoilers; unlock conditions beyond chapter are future narrative work. No flashback scenes yet.
+Clock advances explicitly; daylight approximated by a simple fixed 6–18 hour curve, not geographic solar simulation. Natural weather CLEAR/RAIN/FOG/SNOW/STORM independent from NONE/SPECTRAL_FOG/ASH/DIMENSIONAL_STORM. No weather rendering, forecasting or automatic transitions yet.
+Eight unit tests written. Integrate inventory mass with survival, weather with horror, memory with investigation and save validation. Provisional values subject to balancing.
