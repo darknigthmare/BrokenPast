@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createReputation,applyEvent,attitude} from '../GAME/core/reputation.mjs';import {createInventory,weight} from '../GAME/core/inventory.mjs';import {createWallet,buy,sell} from '../GAME/core/economy.mjs';import {speak,availableTopics} from '../GAME/core/dialogue.mjs';
+test('reputation event idempotent',()=>{let e={id:'case1',effects:{VEILLEURS:30}};let s=applyEvent(createReputation(),e);assert.equal(applyEvent(s,e).scores.VEILLEURS,30);assert.equal(attitude(s,'VEILLEURS'),'FRIENDLY')});
+test('reputation bounded',()=>assert.equal(applyEvent(createReputation(),{id:'a',effects:{RENEGATS:-200}}).scores.RENEGATS,-100));
+const merchant=()=>({items:[{id:'water',mass:1,base:10,stock:5}]});
+test('purchase updates stock wallet and inventory',()=>{let x=buy(createWallet(100),createInventory(),merchant(),'water',2);assert.equal(x.wallet.credits,80);assert.equal(x.merchant.items[0].stock,3);assert.equal(weight(x.inventory),2)});
+test('purchase rejects insufficient money',()=>assert.throws(()=>buy(createWallet(0),createInventory(),merchant(),'water')));
+test('purchase rejects excess mass',()=>assert.throws(()=>buy(createWallet(100),createInventory(.5),merchant(),'water')));
+test('sale removes item',()=>{let x=buy(createWallet(100),createInventory(),merchant(),'water');let y=sell(x.wallet,x.inventory,x.merchant,'water');assert.equal(weight(y.inventory),0);assert.equal(y.wallet.credits,95)});
+test('spoiler topic locked',()=>assert.throws(()=>speak(18,100,'inheritance')));
+test('trust gates optional topics',()=>assert.equal(availableTopics(14,0).some(x=>x.id==='anchors'),false));
