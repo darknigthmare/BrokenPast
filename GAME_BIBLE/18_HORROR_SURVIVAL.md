@@ -1,0 +1,5 @@
+# Horror, perception and survival contracts
+Horror Director proposes ambient anomalies or distant manifestations based on darkness, isolation, stress and cooldown. Safe zones and active danger suppress additional events; intensity zero disables ambient suggestions. Engine must validate spawn safety and accessibility. No actual sound, creature spawn or geometry effect implemented.
+Creature perception uses caller-supplied distance, line of sight and noise. States PATROL, INVESTIGATE, SEARCH, CHASE. No raycasting, pathfinding, animation or combat yet. Last known position is supplied by engine. Different creature families will need distinct sensors and rules.
+Survival tracks health, stamina, hydration, food and load. Time and effort drive consumption; rest recovers stamina. Rates are provisional gameplay parameters, not physiological simulation. Inventory ownership and medical effects require separate validation. No real-time background progression.
+Acceptance: safe-zone suppression, cooldown, accessibility intensity, detection ranges, investigation versus chase, resource bounds. Eight tests written; execution not confirmed.
