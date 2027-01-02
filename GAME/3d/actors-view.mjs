@@ -59,8 +59,8 @@ float gh(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
 float gn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
     .replace('#include <opaque_fragment>',`float k=gn(vW*9.+vec3(0,-t*.5,0)),edge=k-dissolve*1.25+.12;if(edge<0.)discard;
 float fres=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2),burn=smoothstep(.12,0.,edge)*step(.01,dissolve),foot=smoothstep(.02,.65,vW.y);
-vec3 tone=vec3(.44,.78,.9);float lum=dot(diffuseColor.rgb,vec3(.3,.55,.15));outgoingLight=outgoingLight*.35+mix(tone*(lum*.9+.02),vec3(1.,.86,.6)*(lum+.25),dissolve)+tone*fres*.75+vec3(1.,.85,.5)*burn;
-diffuseColor.a=clamp(.5+fres*.5+burn,0.,1.)*foot*(.82+.18*k);
+vec3 tone=vec3(.44,.78,.9);float lum=dot(diffuseColor.rgb,vec3(.3,.55,.15));float form=.35+.65*max(dot(normal,normalize(vec3(.35,.75,.55))),0.);outgoingLight=outgoingLight*.22+mix(tone*(pow(lum,1.2)*.36*form+.015),vec3(1.,.86,.6)*(lum+.25),dissolve)+tone*fres*.55+vec3(1.,.85,.5)*burn;
+diffuseColor.a=clamp(.68+fres*.32+burn,0.,1.)*foot*(.82+.18*k);
 #include <opaque_fragment>`);};
   return u;
 }

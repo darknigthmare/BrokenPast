@@ -17,12 +17,12 @@ let auto='high',tier=tiers.high;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(options.fov,1,.05,400);camera.rotation.order='YXZ';scene.add(camera);
 const torch=new THREE.SpotLight(0xfff1d6,0,24,.5,.55,1.4);torch.shadow.camera.near=.3;torch.shadow.camera.far=22;torch.shadow.bias=-.0015;scene.add(torch,torch.target);
 const startButtons=[$('#new'),$('#continue')],label=$('#new').textContent;for(const b of startButtons)b.disabled=true;
-let models,kit;try{({models,kit}=await loadModels(renderer,p=>{$('#new').textContent=`Chargement ${Math.round(p*100)} %`;}));}
+let models,kit,skins;try{({models,kit,skins}=await loadModels(renderer,p=>{$('#new').textContent=`Chargement ${Math.round(p*100)} %`;}));}
 catch(e){$('.fine').textContent='Les personnages n’ont pas pu être chargés. Vérifiez la connexion, puis rechargez la page.';throw e;}
 for(const b of startButtons)b.disabled=false;$('#new').textContent=label;
 const reflections=studio(renderer),reflect=(m,k)=>{m.envMap=reflections;m.envMapIntensity=k;};
-for(const k in models)models[k].root.traverse(o=>{if(o.isMesh)reflect(o.material,.3);});for(const k in kit)reflect(kit[k].material,.3);for(const m of Object.values(mats))if(m.isMeshStandardMaterial)reflect(m,.25);
-const world=new WorldView(scene,kit),player=new PlayerView(scene,models),x23=new X23View(scene,models),mara=new MaraView(scene,models),flayed=new FlayedView(scene,models),capsules=new CapsuleView(scene);
+for(const k in models)models[k].root.traverse(o=>{if(o.isMesh)reflect(o.material,.3);});for(const k in kit)reflect(kit[k].material,.3);for(const m of Object.values(mats))if(m.isMeshStandardMaterial)reflect(m,.25);for(const k in skins)for(const t of Object.values(skins[k]))renderer.initTexture(t);
+const world=new WorldView(scene,kit,skins),player=new PlayerView(scene,models),x23=new X23View(scene,models),mara=new MaraView(scene,models),flayed=new FlayedView(scene,models),capsules=new CapsuleView(scene);
 let sim,playing=false,paused=true,lamp=false,fade=0,trauma=0,stride=0,heart=0,clickTimer=2,eye=1.62,hurt=0,shownFloor=null,arm=0,shoulder=.42;
 function setQuality(){const name=options.quality==='auto'?auto:options.quality;tier=tiers[name];renderer.shadowMap.enabled=tier.shadows;torch.castShadow=tier.shadows;if(tier.map&&torch.shadow.mapSize.x!==tier.map){torch.shadow.mapSize.set(tier.map,tier.map);torch.shadow.map?.dispose();torch.shadow.map=null;}resize();scene.traverse(o=>{if(o.material)for(const m of [o.material].flat())m.needsUpdate=true;});}
 function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,tier.ratio));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=options.fov;camera.updateProjectionMatrix();}

@@ -52,12 +52,14 @@ export function lineOfSight(g,a,b,open){
   for(let i=1;i<steps;i++){const t=i/steps;if(opaque(g,...cellOf({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t}),open))return false;}
   return true;
 }
+/** Objets interactifs plus hauts que le regard : ils n'arrêtent pas la vue des créatures, mais la caméra ne doit pas les traverser. */
+const tallNodes=new Set(['lift','stairs','rack','shelf','machine','generator','generatorCtl','breaker','locker','morgue','panel','console','x23bay']);
 /**
  * Bras de caméra : distance libre derrière `p` dans la direction (dx,dz), avec une marge pour ne jamais voir à travers un mur.
  * Vitres et mobilier haut arrêtent aussi la caméra ; le mobilier bas la laisse passer au-dessus.
  */
 export function cameraArm(g,p,dx,dz,max,open,pad=.22){
-  const clear=(x,z)=>{const c=cellAt(g,...cellOf({x,z}));return !!c&&!opaque(g,c.x,c.z,open)&&c.type!=='window';};
+  const clear=(x,z)=>{const c=cellAt(g,...cellOf({x,z}));return !!c&&!opaque(g,c.x,c.z,open)&&c.type!=='window'&&!(c.type==='node'&&tallNodes.has(g.def.nodes[c.node].model));};
   const nx=-dz,nz=dx;let free=0;
   for(let d=.06;d<=max+1e-6;d+=.06){const x=p.x+dx*(d+pad),z=p.z+dz*(d+pad);if(!clear(x,z)||!clear(x+nx*pad,z+nz*pad)||!clear(x-nx*pad,z-nz*pad))break;free=d;}
   return Math.min(free,max);

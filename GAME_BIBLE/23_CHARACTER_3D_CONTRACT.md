@@ -13,6 +13,8 @@ Cinq modèles glTF texturés remplacent les silhouettes procédurales. Textures 
 | Écorché | `ecorche.glb` | mâchoire articulée, posture selon l'état |
 | X23-001 | `x23.glb` | pattes à deux segments résolues par cinématique inverse, écran expressif |
 
+Le mobilier (`props_a.glb`, `props_b.glb`) et les matières des murs, sols et plafonds suivent la même chaîne.
+
 - **Animation** : calculée (`GAME/3d/gait.mjs`), appliquée au squelette (`rig.mjs`). Pas de clips capturés, pas d'expressions faciales.
 - **Fabrication** : scripts Blender dans `TOOLS/characters/`, reproductibles.
 - **Remplacer un modèle** : changer le fichier dans `GAME/3d/assets.mjs`. Un squelette humain doit garder les noms d'os vérifiés par `TESTS/characters.test.mjs`.

@@ -2,7 +2,7 @@
 //   node TESTS/browser/playtest.mjs [dossier de captures]
 import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {extname,join,normalize} from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright');
-const root=fileURLToPath(new URL('../../',import.meta.url)),shots=process.argv[2],types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.glb':'model/gltf-binary'};
+const root=fileURLToPath(new URL('../../',import.meta.url)),shots=process.argv[2],types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.glb':'model/gltf-binary','.webp':'image/webp'};
 const server=createServer(async(q,r)=>{try{let p=normalize(decodeURIComponent(new URL(q.url,'http://x').pathname));if(p.endsWith('/'))p+='index.html';const b=await readFile(join(root,p));r.writeHead(200,{'content-type':types[extname(p)]??'application/octet-stream'}).end(b);}catch{r.writeHead(404).end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),errors=[];

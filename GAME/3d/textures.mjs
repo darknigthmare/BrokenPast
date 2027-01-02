@@ -5,21 +5,17 @@ function canvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.h
 function tex(c,{srgb=true,repeat=null}={}){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(repeat){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...repeat);}return t;}
 function grain(g,w,h,r,n,lo,hi,alpha){for(let i=0;i<n;i++){const v=lo+r()*(hi-lo)|0;g.fillStyle=`rgba(${v},${v},${v},${alpha*r()})`;const s=1+r()*3;g.fillRect(r()*w,r()*h,s,s);}}
 function stains(g,w,h,r,n,color,size){for(let i=0;i<n;i++){const x=r()*w,y=r()*h,s=size*(.3+r());const q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,color);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-s,y-s,s*2,s*2);}}
-/** Renvoie {map,bump} ; `dirty` produit la version corrompue d'une même paroi. */
-export function wallTexture({base='#8a9490',stripe='#3f6e6a',seed=1,dirty=false}={}){
-  const W=512,H=1024,r=rng(seed);
-  const map=canvas(W,H,(g)=>{
-    g.fillStyle=base;g.fillRect(0,0,W,H);grain(g,W,H,r,9000,60,190,.16);
-    g.fillStyle='rgba(20,28,28,.5)';g.fillRect(0,H*.62,W,5);g.fillRect(0,H*.24,W,4);g.fillRect(0,0,4,H);
-    g.fillStyle=stripe;g.fillRect(0,H*.64,W,34);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,H*.64+34,W,4);
-    for(const y of [.05,.215,.27,.59,.73,.95])for(const x of [.06,.94]){g.fillStyle='rgba(20,24,24,.75)';g.beginPath();g.arc(W*x,H*y,5,0,7);g.fill();}
-    const low=g.createLinearGradient(0,H*.72,0,H);low.addColorStop(0,'rgba(18,20,16,0)');low.addColorStop(1,'rgba(18,20,16,.72)');g.fillStyle=low;g.fillRect(0,0,W,H);
-    for(let i=0;i<(dirty?26:7);i++){const x=r()*W,y=r()*H*.5,l=80+r()*420;const q=g.createLinearGradient(0,y,0,y+l);q.addColorStop(0,dirty?'rgba(70,18,12,.75)':'rgba(62,42,24,.38)');q.addColorStop(1,'rgba(40,20,10,0)');g.fillStyle=q;g.fillRect(x,y,3+r()*(dirty?16:8),l);}
-    if(dirty){stains(g,W,H,r,22,'rgba(26,8,6,.8)',130);g.strokeStyle='rgba(8,4,4,.95)';for(let i=0;i<9;i++){let x=r()*W,y=r()*H;g.lineWidth=1+r()*4;g.beginPath();g.moveTo(x,y);for(let k=0;k<14;k++){x+=(r()-.5)*80;y+=(r()-.35)*70;g.lineTo(x,y);}g.stroke();}
-      g.fillStyle='rgba(200,190,170,.5)';for(let row=0;row<5;row++)for(let k=0;k<5;k++){const x=70+k*26+row%2*180,y=H*.4+row*46;g.fillRect(x,y+(r()-.5)*6,3,30);if(k===4){g.save();g.translate(x-52,y+15);g.rotate(-.3);g.fillRect(-60,-1,124,3);g.restore();}}}
-  });
-  return {map:tex(map),bump:tex(map,{srgb:false})};
+/** Teinte le panneau mural cuit aux couleurs de l'étage ; `dirty` ajoute brûlures, sang séché et décompte des jours. */
+export function wallTexture(image,{base='#8a9490',stripe='#3f6e6a',seed=1,dirty=false,tally=false}={}){
+  const r=rng(seed);return tex(canvas(image.width,image.height,(g,W,H)=>{
+    const band=(y0,y1,color)=>{g.save();g.beginPath();g.rect(0,y0*H,W,(y1-y0)*H);g.clip();g.globalCompositeOperation='multiply';g.fillStyle=color;g.fillRect(0,y0*H,W,(y1-y0)*H);g.restore();};
+    g.drawImage(image,0,0);band(0,.611,base);band(.611,.641,stripe);band(.641,1,base);
+    if(dirty){g.save();g.scale(W/512,H/1024);stains(g,512,1024,r,26,'rgba(18,8,6,.7)',150);
+      for(let i=0;i<22;i++){const x=r()*512,y=r()*512,l=80+r()*420,q=g.createLinearGradient(0,y,0,y+l);q.addColorStop(0,'rgba(52,12,8,.75)');q.addColorStop(1,'rgba(30,10,8,0)');g.fillStyle=q;g.fillRect(x,y,2+r()*9,l);}
+      if(tally){g.fillStyle='rgba(190,178,158,.45)';for(let row=0;row<5;row++)for(let k=0;k<5;k++){const x=70+k*26+row%2*180,y=410+row*46;g.fillRect(x,y+(r()-.5)*6,2.5,30);if(k===4){g.save();g.translate(x-52,y+15);g.rotate(-.3);g.fillRect(-60,-1,124,2.5);g.restore();}}}g.restore();}
+  }));
 }
+/** Asphalte et sol souillé : les seuls revêtements encore dessinés. */
 export function floorTexture({base='#5b6463',seed=5,repeat=[1,1],dirty=false,asphalt=false}={}){
   const S=512,r=rng(seed);
   const c=canvas(S,S,g=>{

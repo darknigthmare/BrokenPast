@@ -25,7 +25,7 @@ for sg in (1, -1):   # débord de semelle
 set_co(boot, p); boot_h = duplicate(boot, 'bottes_h'); apply(boot_h, 'SUBSURF', levels=2)
 for x in (boot, boot_h): apply(x, 'SOLIDIFY', thickness=.005, offset=-1)
 boot_h.data.materials.append(leather.m)
-skin_m = skin_mat((.4, .235, .165)); flesh = h.mesh('peau', ['body'], lambda c, f: c[2] > neck + .005 and abs(c[0]) < .2 or abs(c[0]) > abs(wrist[0]) - .045); flesh_h = duplicate(flesh, 'peau_h'); apply(flesh_h, 'SUBSURF', levels=2); face_masks(h, flesh_h); flesh_h.data.materials.append(skin_m.m)
+skin_m = skin_mat((.4, .235, .165)); flesh = h.mesh('peau', ['body'], lambda c, f: c[2] > neck - .045 and abs(c[0]) < .11 or abs(c[0]) > abs(wrist[0]) - .045); flesh_h = duplicate(flesh, 'peau_h'); apply(flesh_h, 'SUBSURF', levels=2); face_masks(h, flesh_h); flesh_h.data.materials.append(skin_m.m)
 ey = eyes(h, eye_mat(h).m); eyel = [duplicate(o, o.name + '_low') for o in ey]
 # Ceinture et sacoches : silhouette lisible de dos.
 metal = Mat('boucle'); metal.bump([(metal.noise(200), .1, .001)]); metal.done(metal.mix(metal.edge(.52, .6), (.05, .05, .048), (.4, .38, .33)), .42, .9); web = fabric('sangle', (.035, .034, .03), (.055, .052, .042), weave=1400, dirt=.5)

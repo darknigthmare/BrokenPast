@@ -24,6 +24,10 @@ test('caméra : jamais dans un mur, une porte close ou une vitre, à aucun étag
 /** Lit l'en-tête JSON d'un GLB sans dépendance. */
 const glb=f=>{const b=readFileSync(new URL('../GAME/3d/assets/'+f,import.meta.url));assert.equal(b.toString('latin1',0,4),'glTF');assert.equal(b.readUInt32LE(8),b.length,'fichier tronqué');return JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));};
 const names=j=>new Set(j.nodes.map(n=>n.name?.replace('.','')));
+test('caméra : ne recule pas à travers la porte de l’ascenseur',()=>{
+  const g=parseLevel('B5',levels.B5),n=g.nodes.find(n=>n.model==='lift'),[x,z]=n.cell,d=[[0,1],[1,0],[0,-1],[-1,0]].find(([a,b])=>walkable(g,x+a,z+b,{open:new Set()}));assert.ok(d);
+  assert.ok(cameraArm(g,{x:n.x+d[0]*1.4,z:n.z+d[1]*1.4},-d[0],-d[1],1.95,new Set())<.7);
+});
 test('modèles : squelettes complets, textures embarquées, budget tenu',()=>{
   const need=['hips','chest','neck2','head','jaw',...['clavicle','upperarm','forearm','hand','thigh','shin','foot','toe'].flatMap(b=>[b+'L',b+'R'])];
   for(const f of ['stase.glb','six.glb','mara.glb','ecorche.glb']){const j=glb(f),n=names(j);for(const b of need)assert.ok(n.has(b),f+' : '+b);assert.equal(j.skins.length,1);assert.ok(j.materials.every(m=>m.normalTexture&&m.pbrMetallicRoughness.baseColorTexture&&m.pbrMetallicRoughness.metallicRoughnessTexture),f);}
@@ -33,4 +37,7 @@ test('modèles : squelettes complets, textures embarquées, budget tenu',()=>{
 test('mobilier : chaque objet du décor a son modèle',()=>{
   const kit=new Set([...names(glb('props_a.glb')),...names(glb('props_b.glb'))]);assert.ok(kit.has('door')&&kit.has('capsule')&&kit.has('medkit'));const virtual=new Set(['spirit','echo','paper','pickup','cell']);
   for(const def of Object.values(levels))for(const n of Object.values(def.nodes))assert.ok(virtual.has(n.model)||kit.has(n.model),n.model);
+});
+test('surfaces : chaque matière murale a couleur, normale et ORM',()=>{
+  for(const n of ['wall_a','wall_b','floor','ceiling','asphalt'])for(const k of ['color','normal','orm']){const b=readFileSync(new URL(`../GAME/3d/assets/${n}_${k}.webp`,import.meta.url));assert.equal(b.toString('latin1',0,4)+b.toString('latin1',8,12),'RIFFWEBP',n+k);assert.equal(b.readUInt32LE(4)+8,b.length);}
 });

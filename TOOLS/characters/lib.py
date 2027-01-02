@@ -212,6 +212,16 @@ def paint(ob, name, values):
     a = ob.data.attributes.get(name) or ob.data.attributes.new(name, 'FLOAT', 'POINT'); a.data.foreach_set('value', np.asarray(values, dtype=np.float32))
 
 
+def mend(a, hole):
+    """Comble les pixels où aucun rayon n'a touché, par moyennes de plus en plus larges des voisins valides."""
+    lv = [(a * ~hole[..., None], (~hole).astype(np.float32))]
+    while lv[-1][0].shape[0] > 1:
+        c, w = (x.reshape(x.shape[0] // 2, 2, x.shape[1] // 2, 2, *x.shape[2:]).sum((1, 3)) for x in lv[-1]); lv.append((c / np.maximum(w, 1e-6)[..., None] * (w > 0)[..., None], (w > 0).astype(np.float32)))
+    out = lv[-1][0]
+    for c, w in lv[-2::-1]: up = out.repeat(2, 0).repeat(2, 1); out = np.where(w[..., None] > 0, c, up)
+    return out.astype(np.float32)
+
+
 def bake(low, highs, name, size=SIZE, cage=.02, samples=None, emissive=None):
     """Cuit couleur, normale et ORM du modèle détaillé vers `low`, puis pose un matériau glTF propre."""
     sc = bpy.context.scene; sc.render.bake.margin = 12
@@ -239,10 +249,15 @@ def bake(low, highs, name, size=SIZE, cage=.02, samples=None, emissive=None):
             nt.links.new(e.outputs[0], o.inputs[0]); undo.append((nt, o, b, e))
         run('EMIT', k)
         for nt, o, b, e in undo: nt.links.new(b.outputs[0], o.inputs[0]); nt.nodes.remove(e)
-    via_emission('Base Color', 'color'); via_emission('Roughness', 'rough'); via_emission('Metallic', 'metal'); run('NORMAL', 'normal', normal_space='TANGENT'); run('AO', 'ao')
-    px = lambda i: np.array(i.pixels[:], dtype=np.float32).reshape(size, size, 4)
-    orm = np.ones((size, size, 4), np.float32); orm[..., 0] = px(img['ao'])[..., 0]; orm[..., 1] = px(img['rough'])[..., 0]; orm[..., 2] = px(img['metal'])[..., 0]
-    i = img['orm'] = bpy.data.images.new(f'{name}_orm', size, size, is_data=True); i.pixels.foreach_set(orm.ravel()); i.update()
+    reuse = bool(os.environ.get('REUSE')); px = lambda i: np.array(i.pixels[:], dtype=np.float32).reshape(size, size, 4)
+    if reuse:   # repart de la dernière cuisson enregistrée dans CHAR_TMP
+        for k in ('color', 'normal', 'orm'): img[k] = bpy.data.images.load(f'{TMP}/{name}_{k}.png'); img[k].colorspace_settings.name = 'sRGB' if k == 'color' else 'Non-Color'
+    else:
+        via_emission('Base Color', 'color'); via_emission('Roughness', 'rough'); via_emission('Metallic', 'metal'); run('NORMAL', 'normal', normal_space='TANGENT'); run('AO', 'ao')
+        orm = np.ones((size, size, 4), np.float32); orm[..., 0] = px(img['ao'])[..., 0]; orm[..., 1] = px(img['rough'])[..., 0]; orm[..., 2] = px(img['metal'])[..., 0]
+        i = img['orm'] = bpy.data.images.new(f'{name}_orm', size, size, is_data=True); i.pixels.foreach_set(orm.ravel()); i.update()
+    hole = px(img['color'])[..., :3].max(-1) == 0
+    for k in ('color', 'normal', 'orm'): img[k].pixels.foreach_set(mend(px(img[k]), hole).ravel()); img[k].update()
     low.data.materials.clear(); low.data.materials.append(m)
     b = t.nodes['Principled BSDF']; tex = {}
     for k in ('color', 'orm', 'normal'):

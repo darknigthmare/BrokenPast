@@ -14,7 +14,8 @@ Communautés, économie, réputation visible, météo, territoires hors JANUS, m
 
 ## Non vérifié
 - Essai par des joueurs humains : durée, peur, lisibilité.
-- Images par seconde sur une vraie carte graphique ; seul un rendu logiciel a été exécuté.
+- Images par seconde sur une vraie carte graphique ; seul un rendu logiciel a été exécuté (4 à 18 images par seconde selon la scène, sans valeur de mesure).
+- Chargement sur une connexion lente : les modèles et matières pèsent 35 Mo.
 - Écoute réelle du son synthétisé, manette physique, Firefox et Safari.
 
 ## Ensuite

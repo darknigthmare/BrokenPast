@@ -12,6 +12,20 @@ export const mats={
   lampOn:new THREE.MeshBasicMaterial({color:0xf2fff9}),lampOff:std(0x30383a,.7,.2),green:new THREE.MeshBasicMaterial({color:0x6fffb0}),ember:new THREE.MeshBasicMaterial({color:0xff6a3c})
 };
 const TMP={m:new THREE.Matrix4(),q:new THREE.Quaternion(),p:new THREE.Vector3(),s:new THREE.Vector3(),e:new THREE.Euler()};
+/** Façades en ruine : étages, baies vides et brûlures calculés en mètres, sans texture. */
+function facade(){
+  const m=new THREE.MeshStandardMaterial({color:0x453a35,roughness:1});
+  m.onBeforeCompile=s=>{
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vC,vF;varying float vI;').replace('#include <project_vertex>','#include <project_vertex>\nvC=position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vF=normal;vI=fract(instanceMatrix[3].x*.731+instanceMatrix[3].z*.317);');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vC,vF;varying float vI;float fh(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5);}
+float fn(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}`)
+    .replace('#include <color_fragment>',`#include <color_fragment>
+if(abs(vF.y)<.5){vec2 u=vec2(abs(vF.x)>.5?vC.z:vC.x,vC.y)+vI*40.,cell=u/vec2(.42+.25*vI,.62),f=fract(cell),w=fwidth(cell);float far=clamp(1.-max(w.x,w.y)*1.3,0.,1.);
+float bay=smoothstep(.16-w.x,.16+w.x,f.x)*smoothstep(.84+w.x,.84-w.x,f.x)*smoothstep(.24-w.y,.24+w.y,f.y)*smoothstep(.86+w.y,.86-w.y,f.y);float id=fh(floor(cell)+vI*91.),burn=fn(u*.35+vI*30.),torn=smoothstep(.66,.72,fn(u*.9+9.));
+diffuseColor.rgb*=.75+.5*fn(u*vec2(1.6,.25));diffuseColor.rgb*=1.-mix(.42,bay*(.62+.33*id),far);diffuseColor.rgb*=1.-.3*smoothstep(.06,.0,f.y)*far;diffuseColor.rgb*=1.-torn*.75;diffuseColor.rgb*=1.-.6*smoothstep(.55,.85,burn);}`);};
+  return m;
+}
 /** Regroupe toutes les pièces d'un même matériau en un seul appel de dessin. */
 class Batch{
   constructor(){this.map=new Map();}
@@ -26,9 +40,9 @@ const screens={console:[[0,1.29,-.285],[.86,.54],-.22]};
 /** Orientation d'un objet : vers la première case libre voisine. 0 = +Z. */
 export function facing(g,n){const [x,z]=n.cell;const dirs=[[0,1,0],[1,0,Math.PI/2],[0,-1,Math.PI],[-1,0,-Math.PI/2]];return (dirs.find(([dx,dz])=>['floor','door'].includes(cellAt(g,x+dx,z+dz)?.type))??dirs[0])[2];}
 export class WorldView{
-  constructor(scene,kit){this.scene=scene;this.group=null;
+  constructor(scene,kit,skins){this.scene=scene;this.group=null;
     /** Mobilier modélisé : nom -> {geometry, material}. Partagé entre les étages, jamais libéré. */
-    this.kit=kit;this.shared=new Set([...Object.values(mats),UNIT,CYL,...Object.values(kit).flatMap(k=>[k.geometry,k.material])]);this.glow=glowTexture();this.pool=[];
+    this.kit=kit;this.skins=skins;this.shared=new Set([...Object.values(mats),UNIT,CYL,...Object.values(kit).flatMap(k=>[k.geometry,k.material]),...Object.values(skins).flatMap(s=>Object.values(s))]);this.glow=glowTexture();this.pool=[];
     // Nombre de lumières constant : pas de recompilation de shaders en changeant d'étage.
     for(let i=0;i<7;i++){const l=new THREE.PointLight(0xffffff,0,12,1.7);scene.add(l);this.pool.push(l);}
     this.hemi=new THREE.HemisphereLight(0xffffff,0x1a1614,.5);scene.add(this.hemi);this.sun=new THREE.DirectionalLight(0xffc9a0,0);this.sun.position.set(30,24,-14);scene.add(this.sun,this.sun.target);
@@ -40,22 +54,28 @@ export class WorldView{
     const batch=new Batch(),r=rng(def.name.length*97+g.w),sky=!!def.mood.sky,tint=new THREE.Color(def.mood.tint);
     const inChamber=(x,z)=>def.chamber&&x>=def.chamber.x0-1&&x<=def.chamber.x1+1&&z>=def.chamber.z0-1&&z<=def.chamber.z1+1;
     const hex='#'+tint.clone().multiplyScalar(.62).getHexString();
-    const wt=wallTexture({base:hex,seed:g.w,stripe:{B6:'#2f6f74',B5:'#4d7f62',B4:'#a97a2a',B3:'#4c4f8a',B2:'#8a2f22',B1:'#8a7a2f',B0:'#6a6a66'}[g.id]});
-    const wallMat=std(0xffffff,.82,.05,{map:wt.map,bumpMap:wt.bump,bumpScale:2});
+    const stripe={B6:'#2f6f74',B5:'#4d7f62',B4:'#a97a2a',B3:'#4c4f8a',B2:'#8a2f22',B1:'#8a7a2f',B0:'#6a6a66'}[g.id];
+    const surface=(skin,map,extra={})=>std(0xffffff,1,1,{map,normalMap:skin.normal,roughnessMap:skin.orm,metalnessMap:skin.orm,aoMap:skin.orm,envMap:M.steel.envMap,envMapIntensity:.22,...extra});this.surface=surface;
+    const wallMats=['wall_a','wall_b'].map(k=>surface(this.skins[k],wallTexture(this.skins[k].map.image,{base:hex,stripe}))),wallMat=wallMats[0];
     const open=(x,z)=>{const c=cellAt(g,x,z);return c&&c.type!=='wall';};
     const walls=[],dirty=[];
     for(const row of g.cells)for(const c of row)if(c.type==='wall'){
       let near=false,indoor=false;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(open(c.x+dx,c.z+dz)){near=true;if(!cellAt(g,c.x+dx,c.z+dz).outdoor)indoor=true;}
       if(near){walls.push([c,indoor||!sky?H:1.05]);if(inChamber(c.x,c.z))dirty.push(c);}
     }
-    const wm=new THREE.InstancedMesh(new THREE.BoxGeometry(CELL,1,CELL),wallMat,walls.length);
-    walls.forEach(([c,h],i)=>{const p=center(c.x,c.z);wm.setMatrixAt(i,TMP.m.compose(TMP.p.set(p.x,h/2,p.z),TMP.q.identity(),TMP.s.set(1,h,1)));const v=.86+r()*.2;wm.setColorAt(i,new THREE.Color(v,v,v));});
-    wm.castShadow=wm.receiveShadow=quality.shadows;wm.computeBoundingSphere();group.add(wm);
+    const block=new THREE.BoxGeometry(CELL,1,CELL);for(const [k,mat] of wallMats.entries()){const part=walls.filter(([c])=>(c.x*7+c.z*13+(c.x*c.z>>2))%2===k);if(!part.length)continue;
+    const wm=new THREE.InstancedMesh(block,mat,part.length);
+    part.forEach(([c,h],i)=>{const p=center(c.x,c.z);wm.setMatrixAt(i,TMP.m.compose(TMP.p.set(p.x,h/2,p.z),TMP.q.identity(),TMP.s.set(1,h,1)));const v=.86+r()*.2;wm.setColorAt(i,new THREE.Color(v,v,v));});
+    wm.castShadow=wm.receiveShadow=quality.shadows;wm.computeBoundingSphere();group.add(wm);}
     const W=g.w*CELL,D=g.h*CELL,plane=(mat,y,up)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(W,D),mat);m.rotation.x=up?-Math.PI/2:Math.PI/2;m.position.set(W/2,y,D/2);m.receiveShadow=quality.shadows;group.add(m);return m;};
-    const ft=floorTexture({base:sky?'#4a4846':'#'+tint.clone().multiplyScalar(.36).getHexString(),repeat:[g.w/2,g.h/2],seed:g.h,asphalt:sky});
-    plane(std(0xffffff,.9,.1,{map:ft.map,bumpMap:ft.bump,bumpScale:1,roughnessMap:ft.rough}),0,true);
-    if(!sky){const ct=floorTexture({base:'#39403f',repeat:[g.w/2,g.h/2],seed:31});plane(std(0xffffff,.95,0,{map:ct.map}),H,false);}
-    else{const cells=g.cells.flat().filter(c=>!c.outdoor&&c.x<=7);for(const c of cells){const p=center(c.x,c.z);batch.add(M.concrete,UNIT,p.x,H+.06,p.z,CELL,.12,CELL);}this.buildSky(group,g,W,D);}
+    // Une même texture sert plusieurs étages : la répétition est portée par les UV du plan, pas par la texture.
+    const tiled=(skin,cells,y,up,color)=>{const m=plane(surface(skin,skin.map,{color}),y,up),uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*g.w/cells,uv.getY(i)*g.h/cells);};
+    if(sky){tiled(this.skins.asphalt,3,0,true,0xffffff);
+      // Partie couverte : mêmes carrelage et faux plafond que le reste de JANUS.
+      const n=8,cover=(skin,cells,y,up,color)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(n*CELL,D),surface(skin,skin.map,{color})),uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*n/cells,uv.getY(i)*g.h/cells);m.rotation.x=up?-Math.PI/2:Math.PI/2;m.position.set(n*CELL/2,y,D/2);m.receiveShadow=quality.shadows;group.add(m);};
+      cover(this.skins.floor,2,.006,true,0xb9b2a6);cover(this.skins.ceiling,1,H-.004,false,0x8f9694);}
+    else{tiled(this.skins.floor,2,0,true,tint.clone().lerp(new THREE.Color(0xffffff),.35).multiplyScalar(.72));tiled(this.skins.ceiling,1,H,false,0x8f9694);}
+    if(sky){const cells=g.cells.flat().filter(c=>!c.outdoor&&c.x<=7);for(const c of cells){const p=center(c.x,c.z);batch.add(M.concrete,UNIT,p.x,H+.06,p.z,CELL,.12,CELL);}this.buildSky(group,g,W,D);}
     if(dirty.length)this.buildChamber(group,def.chamber,dirty,quality);
     // Cellules particulières, mobilier, tuyaux.
     for(const c of g.cells.flat()){
@@ -118,15 +138,16 @@ export class WorldView{
     const mark=new THREE.Sprite(new THREE.SpriteMaterial({map:this.glow,color:n.clue?0xffe2a0:0x9fffe0,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,opacity:0}));mark.scale.setScalar(.5);const out=n.model==='lift'||n.model==='stairs'?.9:0;mark.position.set(p.x+Math.sin(yaw)*out,1.25,p.z+Math.cos(yaw)*out);group.add(mark);entry.mark=mark;
   }
   buildChamber(group,ch,walls,quality){
-    const wt=wallTexture({base:'#4a403a',stripe:'#3a1a14',seed:66,dirty:true});this.grimeMat=std(0xffffff,.95,0,{map:wt.map,bumpMap:wt.bump,bumpScale:5,transparent:true});
-    const m=new THREE.InstancedMesh(new THREE.BoxGeometry(CELL+.012,H-.01,CELL+.012),this.grimeMat,walls.length);walls.forEach((c,i)=>{const p=center(c.x,c.z);m.setMatrixAt(i,TMP.m.makeTranslation(p.x,H/2,p.z));});m.computeBoundingSphere();m.receiveShadow=quality.shadows;group.add(m);this.grime=m;
+    const skin=this.skins.wall_b;this.grimeMats=[66,67,68].map((seed,i)=>this.surface(skin,wallTexture(skin.map.image,{base:'#8d7869',stripe:'#3a1a14',seed,dirty:true,tally:i===0}),{transparent:true}));
+    this.grime=new THREE.Group();group.add(this.grime);const shell=new THREE.BoxGeometry(CELL+.012,H-.01,CELL+.012);
+    this.grimeMats.forEach((mat,k)=>{const part=walls.filter((c,i)=>i%3===k);if(!part.length)return;const m=new THREE.InstancedMesh(shell,mat,part.length);part.forEach((c,i)=>{const p=center(c.x,c.z);m.setMatrixAt(i,TMP.m.makeTranslation(p.x,H/2,p.z));});m.computeBoundingSphere();m.receiveShadow=quality.shadows;this.grime.add(m);});
     const w=(ch.x1-ch.x0+1)*CELL,d=(ch.z1-ch.z0+1)*CELL,cx=ch.x0*CELL+w/2,cz=ch.z0*CELL+d/2,ft=floorTexture({base:'#3a302b',seed:13,dirty:true,repeat:[2,2]});
     this.grimeFloor=new THREE.Mesh(new THREE.PlaneGeometry(w,d),std(0xffffff,.7,.1,{map:ft.map,transparent:true}));this.grimeFloor.rotation.x=-Math.PI/2;this.grimeFloor.position.set(cx,.008,cz);group.add(this.grimeFloor);
-    this.debris=new THREE.Group();const r=rng(8);for(let i=0;i<26;i++){const b=new THREE.Mesh(UNIT,M.concrete);b.scale.set(.1+r()*.4,.05+r()*.25,.1+r()*.4);b.position.set(cx+(r()-.5)*w*.9,.08,cz+(r()-.5)*d*.9);b.rotation.set(r(),r()*6,r());this.debris.add(b);}group.add(this.debris);
+    this.debris=new THREE.Group();const r=rng(8);for(let i=0;i<9;i++)this.debris.add(this.piece('rubble',cx+(r()-.5)*w*.86,0,cz+(r()-.5)*d*.86,.16+r()*.32,r()*6));group.add(this.debris);
     const n=900,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=cx+(r()-.5)*w;pos[i*3+1]=r()*H;pos[i*3+2]=cz+(r()-.5)*d;}
     this.sparks=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pos,3)),new THREE.PointsMaterial({map:this.glow,color:0xffe9b8,size:.09,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));group.add(this.sparks);
   }
-  applyRestore(){if(!this.sim.grid.def.chamber)return;const t=this.restore,e=t*t*(3-2*t);this.grimeMat.opacity=1-e;this.grimeFloor.material.opacity=1-e;this.grime.visible=this.grimeFloor.visible=t<1;this.debris.position.y=-e*.5;this.debris.visible=t<1;
+  applyRestore(){if(!this.sim.grid.def.chamber)return;const t=this.restore,e=t*t*(3-2*t);for(const m of this.grimeMats)m.opacity=1-e;this.grimeFloor.material.opacity=1-e;this.grime.visible=this.grimeFloor.visible=t<1;this.debris.position.y=-e*.5;this.debris.visible=t<1;
     const g=this.nodes.get('H')?.gurney;if(g){g.rotation.z=(1-e)*1.35;g.position.y=(1-e)*.32;}this.sparks.material.opacity=Math.sin(Math.PI*t)*.9;this.sparks.visible=t>0&&t<1;}
   buildSky(group,g,W,D){
     const dome=new THREE.Mesh(new THREE.SphereGeometry(160,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{t:{value:0}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -135,12 +156,12 @@ export class WorldView{
       void main(){float y=max(p.y,0.);vec3 c=mix(vec3(.58,.34,.22),vec3(.13,.13,.17),pow(y,.45));vec2 u=p.xz/(y+.18);float k=fbm(u*1.3+t*.01);c=mix(c,vec3(.07,.06,.07),smoothstep(.38,.75,k)*smoothstep(0.,.25,y));
       float a=atan(p.z,p.x);float crack=smoothstep(.035,.0,abs(a+.16+.05*fbm(vec2(y*14.,2.)) -.02))*smoothstep(.62,.0,y);c+=vec3(1.3,.28,.07)*crack;c+=vec3(.5,.12,.04)*exp(-abs(a+.14)*5.)*exp(-y*4.);gl_FragColor=vec4(c,1.);}`}));
     dome.position.set(W/2,-4,D/2);group.add(dome);this.dome=dome;
-    const r=rng(77),n=420,city=new THREE.InstancedMesh(UNIT,new THREE.MeshStandardMaterial({color:0x2b2523,roughness:1}),n);
+    const r=rng(77),n=420,city=new THREE.InstancedMesh(UNIT,facade(),n);
     for(let i=0;i<n;i++){const x=W+14+r()*95,z=D/2+(r()-.5)*190,h=3+Math.pow(r(),3)*34*(1-Math.abs(z-D/2)/170);city.setMatrixAt(i,TMP.m.compose(TMP.p.set(x,h/2-15,z),TMP.q.setFromEuler(TMP.e.set((r()-.5)*.05,r()*.3,(r()-.5)*(r()<.15?.4:.03))),TMP.s.set(3+r()*5,h+6,3+r()*5)));}city.computeBoundingSphere();group.add(city);
     const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),std(0x2a2522,1,0));ground.rotation.x=-Math.PI/2;ground.position.set(W+130,-15,D/2);group.add(ground);
     const win=new THREE.Mesh(UNIT,new THREE.MeshBasicMaterial({color:0xffd58a,fog:false}));win.scale.set(.5,.7,.5);win.position.set(W+26,-6,D/2+2);group.add(win);const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:this.glow,color:0xffc870,fog:false,blending:THREE.AdditiveBlending,depthWrite:false}));halo.scale.setScalar(5);halo.position.copy(win.position);group.add(halo);
   }
-  motes(group,W,D,sky){const n=sky?900:260,r=rng(5),pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=r()*(W+(sky?30:0));pos[i*3+1]=r()*(sky?9:H);pos[i*3+2]=r()*D;}this.dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pos,3)),new THREE.PointsMaterial({color:sky?0xcbb6a6:0xcfe0da,size:sky?.05:.016,transparent:true,opacity:sky?.75:.45,depthWrite:false}));this.dustTop=sky?9:H;group.add(this.dust);}
+  motes(group,W,D,sky){const n=sky?900:260,r=rng(5),pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=r()*(W+(sky?30:0));pos[i*3+1]=r()*(sky?9:H);pos[i*3+2]=r()*D;}this.dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pos,3)),new THREE.PointsMaterial({map:this.glow,color:sky?0xcbb6a6:0xcfe0da,size:sky?.09:.03,transparent:true,opacity:sky?.75:.45,depthWrite:false}));this.dustTop=sky?9:H;group.add(this.dust);}
   scan(ids){this.scanned={ids:new Set(ids),until:this.time+6};}
   update(dt,sim,{calm=false}={}){
     this.time+=dt;const t=this.time;
