@@ -1,3 +1,12 @@
-# Session integration v0.1
-A pure session reducer now initializes all domain state and connects tutorial clues, deduction, soul release, weighted territorial restoration, memory unlock, spectral access and faction reputation. Tick connects clock, survival, companion and horror director; SENSE connects creature perception; DRINK consumes actual inventory. Session view exposes territory, dialogue topics and mass.
-Community and wallet are initialized but their transactions are not yet exposed through session actions. Existing HTML prototype is not yet migrated to this reducer. Save module does not validate all session fields. Caller-provided safety, visibility and clearance remain placeholders for engine queries. No rendering, pathfinding or AAA assets. Four integration tests written; execution not verified.
+# Intégration de la session v0.2
+Un réducteur pur (`GAME/core/session.mjs`) porte tout l'état du jeu. Le prologue 3D et les dossiers textuels l'utilisent sans règle parallèle.
+
+| Événement | Effet |
+|---|---|
+| CLUE, ANSWER, DEDUCE (`caseId`) | enquête par faits, hypothèses réfutables |
+| RELEASE | libération, restauration, baisse de confinement, réputation ; BP000 ouvre aussi M01 et le plan spectral |
+| KEEP | âme maintenue, confinement préservé, décision réversible |
+| TICK (`seconds` ou `minutes`) | horloge, X23, survie, plans, Horror Director ; la menace croît quand le confinement baisse |
+| SENSE, SHIFT, DRINK, FLAG, TRUST | perception, changement de plan, consommation, progression, confiance |
+
+Limites : communauté et portefeuille sont initialisés mais sans action de session. `clearance` est toujours accordé dans le prologue, car ses plans partagent la même géométrie ; un plan à géométrie distincte devra fournir une vraie vérification.

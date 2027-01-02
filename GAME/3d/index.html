@@ -1,1 +1,35 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BrokenPast — JANUS 3D</title><style>body{margin:0;background:#111;color:#dce7e4;font:16px system-ui}canvas{display:block}#hud{position:absolute;top:20px;left:20px;max-width:380px;background:#101819dc;padding:16px;border:1px solid #536565}#aim{position:absolute;top:50%;left:50%;pointer-events:none}button{padding:10px;background:#314745;color:white;border:1px solid #819995}</style><div id="hud"><small>JANUS / BLOCKOUT 01</small><h2>BROKENPAST</h2><p id="message">Cliquez pour explorer. ZQSD / WASD, souris, E pour interagir, F pour la lampe, Échap pour libérer la souris.</p><button id="start">Explorer</button></div><div id="aim">+</div><script type="module" src="./main.mjs"></script></html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrokenPast — Éveil</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Vue du jeu"></canvas>
+<div id="veil" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <p id="objective"><span></span></p>
+  <div id="aim" aria-hidden="true"></div>
+  <p id="prompt"></p>
+  <div id="cue" role="status"></div>
+  <div id="vitals"></div>
+  <p id="toast" role="status"></p>
+</div>
+<div id="subtitles" aria-live="polite"></div>
+<section class="layer" id="title">
+  <div class="title-block">
+    <p class="kicker">Sujet 666</p>
+    <h1>Broken<br>Past</h1>
+    <p class="lede">Vous pouvez libérer les morts.<br>Chaque fois, un lieu guérit.<br>Chaque fois, autre chose cède.</p>
+    <nav><button id="continue" hidden>Reprendre</button><button id="new">Ouvrir les yeux</button><button id="title-options" class="quiet">Réglages</button></nav>
+    <p class="fine">Prologue jouable. Casque conseillé. Clavier et souris, ou manette.</p>
+  </div>
+</section>
+<section class="layer" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panel-title"><div class="sheet"><header><h2 id="panel-title"></h2><button id="panel-close" class="quiet">Fermer</button></header><div id="panel-body"></div></div></section>
+<noscript>BrokenPast a besoin de JavaScript.</noscript>
+<script type="module" src="./main.mjs"></script>
+</body>
+</html>
