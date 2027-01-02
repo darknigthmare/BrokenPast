@@ -1,2 +1,2 @@
-# Prototype navigateur JANUS
-Depuis la racine du dépôt, lancer python -m http.server 8000 puis ouvrir http://localhost:8000/GAME/prototype/ . Le prototype est une interface narrative HTML, pas un environnement 3D. Il relie les modules existants : réveil, X23, indices, déduction, libération, changement visuel symbolique, sortie, sauvegarde locale. BP001 est un identifiant réservé pour éviter de confondre la première âme et la restauration totale. Les interactions de danger sont simulées. Aucun asset AAA ni déploiement n'est inclus. Tests navigateur manuels à effectuer : nouvelle partie, mauvais choix puis correction, sauvegarde/reprise, absence de sauvegarde, libération unique, fin du prologue.
+# Dossiers textuels
+Lancer `npm start` à la racine, ouvrir `/GAME/prototype/`. Quatre enquêtes jouables avec les mêmes règles et données que le jeu 3D. La progression est locale au navigateur et indépendante du prologue ; une ancienne sauvegarde `brokenpast-v2` est reprise.

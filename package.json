@@ -1,0 +1,12 @@
+{
+  "name": "brokenpast",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test TESTS/*.test.mjs",
+    "playtest": "node TESTS/browser/playtest.mjs",
+    "route": "node TESTS/route-report.mjs"
+  }
+}

@@ -1,3 +1,24 @@
 # État de production
-Bible fondatrice + approfondissement prologue, X23, cosmologie et 20 dossiers supplémentaires. 35 dossiers numérotés BP001–035 et un tutoriel BP000. Les dossiers sont des synopsis, pas des missions jouables. 20 chapitres, 10 régions, 10 factions, 12 pouvoirs et 5 fins au niveau conceptuel. Aucun moteur, modèle 3D, test exécuté ou déploiement.
-Prochain lot : contrat de données, prototype d'enquête et restauration, tests de seuil, bestiaire détaillé, audit Earth Centralisation. Ne pas annoncer de pourcentage AAA sans critères mesurables.
+Mis à jour avec la version 0.2. « Jouable » signifie vérifié par un test automatique ou un essai navigateur.
+
+## Jouable
+- **Prologue 3D** (`GAME/3d/`) : sept étages de JANUS, BP000 complet, X23, une créature, deux sorties, sauvegarde, réglages de confort, manette.
+- **Dossiers textuels** (`GAME/prototype/`) : BP000, BP001, BP002, BP004, libération ou maintien, mesure du paradoxe.
+- **Règles** (`GAME/core/`) : enquêtes, confinement, restauration, plans, survie, perception, sauvegarde migrée.
+
+## Modélisé, sans contenu jouable
+Communautés, économie, réputation visible, météo, territoires hors JANUS, mémoires M02 à M12, plans mémoriel et infernal.
+
+## Conception seule
+20 chapitres, 197 dossiers en synopsis, 59 familles d'entités, 15 boss, 10 régions, 5 fins.
+
+## Non vérifié
+- Essai par des joueurs humains : durée, peur, lisibilité.
+- Images par seconde sur une vraie carte graphique ; seul un rendu logiciel a été exécuté.
+- Écoute réelle du son synthétisé, manette physique, Firefox et Safari.
+
+## Ensuite
+1. Faire jouer cinq personnes sans aide et noter où elles s'arrêtent.
+2. Trancher les trois questions ouvertes de `GAME_BIBLE/24_CONCEPT.md`.
+3. Porter BP001 ou BP004 en 3D : premier lieu où maintenir une âme est possible.
+4. Remplacer X23, Mara et l'Écorché par des modèles définitifs.

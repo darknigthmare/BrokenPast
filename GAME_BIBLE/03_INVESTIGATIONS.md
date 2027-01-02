@@ -16,4 +16,4 @@ Détection, observation, indices, résonance, reconstitution, déduction, dialog
 - BP013 Soldat oublié : bunker ; ordres, radio, carnet ; mettre fin à la mission.
 - BP014 Dernier anniversaire : famille refusant le départ ; cadeaux, message, souvenir ; apaiser le deuil.
 - BP015 Celui qui nous protège : esprit volontairement ancré ; témoignages, mesures, archives ; choix de maintien ou libération informée.
-Chaque dossier futur : ID, lieu, personnages, chronologie, graphe d'indices, hypothèses, dialogues, conditions, conséquences, tests. Cible 200, catalogue initial 15, aucun dossier implémenté.
+Chaque dossier futur : ID, lieu, personnages, chronologie, graphe d'indices, hypothèses, dialogues, conditions, conséquences, tests. Cible 200, catalogue initial 15. Rédigés et jouables : BP000, BP001, BP002, BP004 (`GAME/core/cases.mjs`). Méthode et format : [25_CASE_DESIGN](25_CASE_DESIGN.md).

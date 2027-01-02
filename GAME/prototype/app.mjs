@@ -1,21 +1,39 @@
-import {createSession,dispatch,sessionView} from '../core/session.mjs';
-import {tutorial} from '../core/investigation.mjs';
+// Dossiers jouables en texte : mêmes règles, mêmes données que le jeu 3D.
+import {createSession,dispatch,caseState} from '../core/session.mjs';
+import {cases} from '../core/cases.mjs';
+import {knownFacts} from '../core/investigation.mjs';
+import {containment,previewRelease} from '../core/containment.mjs';
 import {encodeSave,decodeSave} from '../core/save.mjs';
-const $=id=>document.getElementById(id);
-const fresh=()=>({...createSession(),stage:0,message:''});
-let s=fresh();
-function action(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{try{fn();render()}catch(e){$('notice').textContent=e.message}};$('actions').append(b)}
-function render(){const v=sessionView(s);$('actions').replaceChildren();$('scene').classList.toggle('restored',s.stage>=4);$('scene').textContent=['CAISSON 666','MAINTENANCE','CHAMBRE 04','CHAMBRE 04','CHAMBRE RESTAURÉE','SURFACE'][s.stage];$('heading').textContent=['Réveil','X23-001','La dernière garde','Déduction','Libération','Le monde extérieur'][s.stage];$('message').textContent=s.message||['Vous ouvrez les yeux dans un laboratoire abandonné.','Une unité robotique attend votre réponse.','Mara croit qu’un patient est encore enfermé.','Que démontrent les indices ?','La chambre a retrouvé son état normal.','La ville dévastée s’étend devant vous.'][s.stage];
-$('telemetry').textContent='X23 : '+s.robot.mode+' | Stress : '+Math.round(s.robot.stress)+' | Âmes libérées : '+s.world.released.length+'/'+s.world.souls.length+' | Chambre : '+v.territory.restoration+'% | Plan : '+s.reality.layer+' | Endurance : '+Math.round(s.survivor.stamina)+'% | Eau : '+Math.round(s.survivor.hydration)+'% | Charge : '+v.mass+' kg';
-if(s.stage===0)action('Ouvrir le caisson',()=>{s.stage=1;s.message='';s=dispatch(s,{type:'TICK',minutes:1,danger:true})});
-if(s.stage===1)action('Réactiver X23',()=>{s.stage=2;s.message='X23 : Je suis avec vous.'});
-if(s.stage===2){for(const [id,label,detail] of [['registre','Registre','Le patient a été transféré.'],['terminal','Terminal','Évacuation confirmée.'],['brancard','Brancard','Le souvenir confirme le départ.']])action((s.case.found.includes(id)?'Relire : ':'Examiner : ')+label,()=>{s=dispatch(s,{type:'CLUE',id});s.message=detail});if(s.case.found.length===3)action('Reconstituer les faits',()=>{s.stage=3;s.message=''})}
-if(s.stage===3){for(const [answer,label] of [[tutorial.answer,'Le patient a été évacué'],['wrong','Le patient est toujours enfermé']])action(label,()=>{s=dispatch(s,{type:'DEDUCE',answer});s.message=s.case.solved?'Mara accepte la vérité.':'Cette hypothèse contredit les preuves.'});if(s.case.solved)action('Libérer Mara',()=>{s=dispatch(s,{type:'RELEASE'});s.stage=4;s.message='X23 : La pièce est intacte. Mes mesures de stabilité ont diminué.'})}
-if(s.stage===4)action('Atteindre la surface',()=>{s.stage=5;s.message=''});
-if(s.stage>=4){action('Changer de plan (simulation)',()=>{s=dispatch(s,{type:'SHIFT',layer:s.reality.layer==='MATERIAL'?'SPECTRAL':'MATERIAL',clearance:true});s.message='Plan actif : '+s.reality.layer});}
-if(s.stage>=1&&s.inventory.items.some(x=>x.id==='water'))action('Boire',()=>{s=dispatch(s,{type:'DRINK'});s.message='Bouteille consommée.'});
-if(s.stage>=1)action('Parler à X23',()=>{s=dispatch(s,{type:'TICK',minutes:1,safe:true,dialogue:true});s.message='X23 : Je reste à vos côtés.'});
+const KEY='brokenpast-dossiers',$=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e;};
+let current='BP000',note=null,confirmReset=false;
+let s=load();
+function load(){for(const key of [KEY,'brokenpast-v2'])try{const raw=localStorage.getItem(key);if(raw)return {...createSession(),...decodeSave(raw)};}catch{$('notice').textContent='Une ancienne sauvegarde était illisible ; elle a été ignorée.';}return createSession();}
+function act(event){s=dispatch(s,{caseId:current,...event});try{localStorage.setItem(KEY,encodeSave(s));}catch{$('notice').textContent='Le navigateur refuse de conserver la progression.';}}
+const order=()=>s.world.released;
+function measures(){
+  const c=containment(s.world),n=s.world.souls.length,k=order().length,x=i=>10+i*580/n,y=v=>104-v*.92,line=f=>Array.from({length:k+1},(_,i)=>`${x(i)},${y(f(i))}`).join(' ');
+  const box=$('measures');box.innerHTML=`<svg viewBox="0 0 600 112" role="img" aria-label="Restauration ${Math.round(c.restoration)} %, stabilité ${Math.round(c.integrity)} %"><line x1="10" x2="590" y1="104" y2="104" stroke="#33494a"/><polyline points="${line(i=>100*i/n)}" fill="none" stroke="#e9c98a" stroke-width="2.5"/><polyline points="${line(i=>100-100*i/n)}" fill="none" stroke="#7fc4c9" stroke-width="2.5" stroke-dasharray="8 5"/><circle cx="${x(k)}" cy="${y(c.restoration)}" r="5" fill="#e9c98a"/><rect x="${x(k)-4}" y="${y(c.integrity)-4}" width="8" height="8" fill="#7fc4c9"/></svg>`;
+  box.append(el('div',{className:'legend'},el('span',{className:'r',textContent:`● Restauration ${Math.round(c.restoration)} %`}),el('span',{className:'s',textContent:`■ Stabilité ${Math.round(c.integrity)} %`}),el('span',{textContent:`X23 : « ${c.line} »`})));
 }
-$('save').onclick=()=>{try{localStorage.setItem('brokenpast-v2',encodeSave(s));$('notice').textContent='Sauvegarde enregistrée.'}catch(e){$('notice').textContent=e.message}};
-$('load').onclick=()=>{try{const next=decodeSave(localStorage.getItem('brokenpast-v2'));if(!Number.isInteger(next.stage)||next.stage<0||next.stage>5||next.case?.id!==tutorial.id||!Array.isArray(next.case.found)||!next.robot||!Number.isFinite(next.robot.stress)||!next.territory||!next.inventory||!next.reality||!next.survivor||!next.clock||!next.director||!next.memory||!next.reputation)throw Error('Sauvegarde incompatible');s=next;render();$('notice').textContent='Partie reprise.'}catch(e){$('notice').textContent=e.message}};
-$('reset').onclick=()=>{s=fresh();render();$('notice').textContent='Nouvelle partie.'};render();
+const label={RELEASED:'Âme libérée',KEPT:'Maintenue, en connaissance de cause'};
+function list(){$('cases').replaceChildren(...Object.values(cases).map(d=>{const st=caseState(s,d.id);const b=el('button',{onclick:()=>{current=d.id;note=null;render();$('case').focus();}},d.title,el('small',{textContent:label[st.outcome]??(st.solved?'Décision à prendre':st.found.length?`${st.found.length} indice${st.found.length>1?'s':''} sur ${d.clues.length}`:d.place)}));b.setAttribute('aria-current',d.id===current);return b;}));}
+function caseView(){
+  const d=cases[current],st=caseState(s,current),known=knownFacts(d,st),out=[el('h2',{textContent:d.title}),el('p',{className:'dim',textContent:`${d.place} · ${d.spirit.name}, ${d.spirit.role}`}),el('p',{className:'soul',textContent:d.hook})];
+  if(st.outcome){const r=st.outcome==='RELEASED'?d.release:d.keep;out.push(el('h3',{textContent:label[st.outcome]}),el('p',{className:'soul',textContent:r.text}),el('p',{textContent:`X23 : « ${r.x23} »`}));}
+  out.push(el('h3',{textContent:'Indices'}),...d.clues.filter(id=>st.found.includes(id)).map(id=>el('p',{className:'clue'},el('b',{textContent:d.clueInfo[id].label}),d.clueInfo[id].text)));
+  const rest=d.clues.filter(id=>!st.found.includes(id));if(rest.length)out.push(el('div',{className:'stack'},...rest.map(id=>el('button',{textContent:'Examiner : '+d.clueInfo[id].label,onclick:()=>{act({type:'CLUE',id});note=null;render();}}))));
+  if(!st.outcome&&st.found.length){out.push(el('h3',{textContent:'Hypothèses'}));for(const q of d.questions){
+    const ready=q.facts.every(f=>known.includes(f)),right=st.answers[q.id]===q.answer;out.push(el('p',{textContent:q.prompt}));
+    if(!ready)out.push(el('p',{className:'dim',textContent:'Il manque des preuves pour répondre.'}));
+    else out.push(el('div',{className:'stack'},...q.options.map(o=>el('button',{textContent:o.text,disabled:right,className:right&&o.id===q.answer?'right':'',onclick:()=>{act({type:'ANSWER',question:q.id,option:o.id});note=o.rebuttal?{q:q.id,t:o.rebuttal}:null;render();}}))),note?.q===q.id?el('p',{className:'rebuttal',role:'alert',textContent:note.t}):'');}}
+  if(st.solved&&st.outcome!=='RELEASED'){const p=previewRelease(s.world,current);out.push(el('h3',{textContent:'Votre décision'}),el('p',{textContent:`Libérer : restauration ${Math.round(p.before.restoration)} → ${Math.round(p.after.restoration)} %, stabilité ${Math.round(p.before.integrity)} → ${Math.round(p.after.integrity)} %.`}),
+    el('div',{className:'decide'},el('button',{textContent:'Libérer',onclick:()=>{act({type:'RELEASE'});render();}}),d.canKeep&&!st.outcome?el('button',{textContent:'Lui demander de rester',onclick:()=>{act({type:'KEEP'});render();}}):null));
+    if(st.outcome==='KEPT')out.push(el('p',{className:'dim',textContent:'Vous pouvez revenir sur cette décision.'}));}
+  const all=Object.keys(cases).map(id=>caseState(s,id).outcome);
+  if(all.every(Boolean))out.push(el('h3',{textContent:'Et maintenant'}),el('p',{className:'soul',textContent:all.every(o=>o==='RELEASED')?'Quatre lieux intacts. Plus personne pour tenir la porte.':'Certains sont restés. Le monde tient, et vous savez ce que cela leur coûte.'}));
+  $('case').replaceChildren(...out);
+}
+function render(){measures();list();caseView();confirmReset=false;$('reset').textContent='Tout recommencer';}
+$('reset').onclick=()=>{if(!confirmReset){confirmReset=true;$('reset').textContent='Confirmer : effacer ces quatre dossiers';return;}try{localStorage.removeItem(KEY);localStorage.removeItem('brokenpast-v2');}catch{/* stockage indisponible */}s=createSession();current='BP000';note=null;$('notice').textContent='';render();};
+render();
