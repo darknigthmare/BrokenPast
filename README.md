@@ -7,7 +7,7 @@ Le sujet 666, amnésique, sort d'un caisson de stase avec X23-001, compagnon rob
 ```sh
 npm start        # puis http://localhost:8000/GAME/3d/
 ```
-- **Prologue 3D** : `/GAME/3d/` — ZQSD ou WASD, souris, E pour interagir, Tab pour la tablette. Toutes les commandes sont dans le menu Pause (P).
+- **Prologue 3D** : `/GAME/3d/` — ZQSD ou WASD, souris, E pour interagir, Tab pour la tablette, V pour passer de la troisième à la première personne. Toutes les commandes sont dans le menu Pause (P).
 - **Dossiers textuels** : `/GAME/prototype/` — quatre enquêtes, sans WebGL.
 
 Aucune installation ni connexion : Three.js est inclus dans le dépôt.

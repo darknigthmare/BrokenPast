@@ -2,7 +2,7 @@
 Mis à jour avec la version 0.2. « Jouable » signifie vérifié par un test automatique ou un essai navigateur.
 
 ## Jouable
-- **Prologue 3D** (`GAME/3d/`) : sept étages de JANUS, BP000 complet, X23, une créature, deux sorties, sauvegarde, réglages de confort, manette.
+- **Prologue 3D** (`GAME/3d/`) : sept étages de JANUS, première et troisième personne, personnages et mobilier modélisés, BP000 complet, X23, une créature, deux sorties, sauvegarde, réglages de confort, manette.
 - **Dossiers textuels** (`GAME/prototype/`) : BP000, BP001, BP002, BP004, libération ou maintien, mesure du paradoxe.
 - **Règles** (`GAME/core/`) : enquêtes, confinement, restauration, plans, survie, perception, sauvegarde migrée.
 
@@ -19,6 +19,6 @@ Communautés, économie, réputation visible, météo, territoires hors JANUS, m
 
 ## Ensuite
 1. Faire jouer cinq personnes sans aide et noter où elles s'arrêtent.
-2. Trancher les trois questions ouvertes de `GAME_BIBLE/24_CONCEPT.md`.
+2. Trancher les questions restantes de `GAME_BIBLE/24_CONCEPT.md`.
 3. Porter BP001 ou BP004 en 3D : premier lieu où maintenir une âme est possible.
-4. Remplacer X23, Mara et l'Écorché par des modèles définitifs.
+4. Valider le design des personnages, puis ajouter expressions faciales, clips d'animation et niveaux de détail.

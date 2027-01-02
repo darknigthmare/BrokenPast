@@ -2,7 +2,7 @@
 export class Input{
   constructor(canvas,{onAction,options}){
     this.canvas=canvas;this.keys=new Set();this.onAction=onAction;this.options=options;this.yaw=0;this.pitch=0;this.enabled=false;this.pad={};this.crouchToggle=false;
-    const acts={KeyE:'interact',Enter:'interact',KeyF:'lamp',KeyG:'throw',KeyR:'shift',KeyT:'talk',KeyX:'scan',KeyH:'drink',Tab:'tablet',Escape:'pause',KeyP:'pause',KeyM:'tablet'};
+    const acts={KeyE:'interact',Enter:'interact',KeyF:'lamp',KeyG:'throw',KeyR:'shift',KeyT:'talk',KeyX:'scan',KeyH:'drink',Tab:'tablet',Escape:'pause',KeyP:'pause',KeyM:'tablet',KeyV:'view'};
     addEventListener('keydown',e=>{
       if(e.code==='Tab'&&this.enabled)e.preventDefault();
       if(this.enabled&&['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
@@ -26,7 +26,7 @@ export class Input{
     const look=1.9*dt*this.options.sensitivity;this.yaw+=(k('ArrowLeft')-k('ArrowRight'))*look;z+=k('ArrowDown')-k('ArrowUp');
     const p=[...(navigator.getGamepads?.()??[])].find(Boolean);
     if(p){const dz=v=>Math.abs(v)<.16?0:v;x+=dz(p.axes[0]);z+=dz(p.axes[1]);if(this.enabled){this.yaw-=dz(p.axes[2]??0)*2.6*dt*this.options.sensitivity;this.pitch=Math.max(-1.35,Math.min(1.35,this.pitch-dz(p.axes[3]??0)*1.8*dt*(this.options.invertY?-1:1)));}
-      const b=i=>p.buttons[i]?.pressed;sprint||=b(10)||b(7);crouch||=b(6);for(const [i,a] of [[0,'interact'],[3,'lamp'],[5,'throw'],[4,'shift'],[2,'talk'],[12,'scan'],[13,'drink'],[8,'tablet'],[9,'pause']]){const on=b(i);if(on&&!this.pad[i]&&(this.enabled||a==='tablet'||a==='pause'))this.onAction(a);this.pad[i]=on;}
+      const b=i=>p.buttons[i]?.pressed;sprint||=b(10)||b(7);crouch||=b(6);for(const [i,a] of [[0,'interact'],[3,'lamp'],[5,'throw'],[4,'shift'],[2,'talk'],[12,'scan'],[13,'drink'],[8,'tablet'],[9,'pause'],[11,'view']]){const on=b(i);if(on&&!this.pad[i]&&(this.enabled||a==='tablet'||a==='pause'))this.onAction(a);this.pad[i]=on;}
       if(b(1)&&!this.pad[1]&&this.enabled)this.crouchToggle=!this.crouchToggle;this.pad[1]=b(1);
       if(!this.enabled)this.menuPad(p);}
     return {x:Math.max(-1,Math.min(1,x)),z:Math.max(-1,Math.min(1,z)),sprint,crouch};

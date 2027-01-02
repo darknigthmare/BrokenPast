@@ -21,42 +21,19 @@ class Batch{
   }
   flush(group,shadows){for(const {mat,geo,list} of this.map.values()){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((x,i)=>m.setMatrixAt(i,x));m.castShadow=m.receiveShadow=shadows&&!mat.transparent;m.computeBoundingSphere();group.add(m);}}
 }
-/** Mobilier : [matériau, largeur, hauteur, profondeur, x, y, z, tangage, roulis] dans le repère de l'objet. */
-const M=mats,models={
-  pod:[[M.dark,1,.35,1.3,0,.18,0],[M.paint,.9,.5,1.2,0,.6,0],[M.glass,.72,.24,1,0,.96,0],[M.teal,1,.08,.16,0,.86,-.58],[M.green,.06,.06,.02,.36,.7,.61]],
-  bed:[[M.steel,.9,.06,1.3,0,.42,0],[M.linen,.84,.16,1.24,0,.54,0],[M.linen,.6,.1,.3,0,.67,-.44],[M.steel,.04,.84,.04,-.42,.42,-.62],[M.steel,.04,.84,.04,.42,.42,-.62],[M.steel,.04,.5,.04,-.42,.25,.62],[M.steel,.04,.5,.04,.42,.25,.62],[M.steel,.84,.04,.04,0,.84,-.62]],
-  crate:[[M.teal,.95,.6,.95,0,.3,0],[M.dark,1,.07,1,0,.63,0],[M.yellow,.5,.12,.01,0,.34,.48],[M.rust,.6,.4,.6,.08,.87,-.05]],
-  shelf:[[M.steel,.05,2.2,.05,-.6,1.1,-.25],[M.steel,.05,2.2,.05,.6,1.1,-.25],[M.steel,.05,2.2,.05,-.6,1.1,.25],[M.steel,.05,2.2,.05,.6,1.1,.25],...[.25,.9,1.55,2.15].map(y=>[M.dark,1.25,.04,.56,0,y,0]),[M.paint,.3,.34,.4,-.38,.44,0],[M.rust,.42,.28,.4,.24,1.08,0],[M.paper,.5,.2,.36,-.2,1.68,0],[M.teal,.22,.36,.3,.4,1.75,0]],
-  desk:[[M.steel,1.3,.06,.8,0,.76,0],[M.dark,.06,.74,.7,-.58,.37,0],[M.dark,.4,.66,.7,.42,.37,0],[M.black,.5,.34,.04,-.2,1,-.1],[M.dark,.06,.16,.06,-.2,.82,-.1],[M.paper,.26,.02,.34,.3,.8,.1,0,0]],
-  machine:[[M.dark,1.2,.3,1.1,0,.15,0],[M.paint,1.1,1.7,.9,0,1.15,0],[M.black,.6,.36,.03,0,1.5,.46],[M.yellow,1.12,.07,.92,0,.5,0],[M.steel,.2,.9,.2,.38,2.4,0],[M.ember,.05,.05,.02,-.4,1.2,.46]],
-  rack:[[M.black,.95,2.2,1,0,1.1,0],...[.4,.7,1,1.3,1.6,1.9].map(y=>[M.dark,.82,.2,.03,0,y,.5]),...[.4,.7,1.3,1.9].map((y,i)=>[M.green,.04,.03,.02,-.3+i*.1,y,.53])],
-  generator:[[M.dark,1.3,.25,1.2,0,.12,0],[M.yellow,1.2,1,1,0,.75,0],[M.steel,.3,1.4,.3,.35,1.9,0],[M.black,.7,.5,.04,-.1,.8,.52]],
-  rubble:[[M.concrete,.8,.5,.7,-.1,.22,0,.2,.3],[M.concrete,.5,.4,.6,.35,.18,.3,.5,.1],[M.rust,.05,.05,1.3,.1,.55,0,.4,.3],[M.concrete,.4,.3,.3,-.4,.14,.45,.1,.8]],
-  table:[[M.steel,.85,.05,1.3,0,.85,0],[M.steel,.1,.84,.1,0,.42,.3],[M.steel,.1,.84,.1,0,.42,-.3],[M.linen,.6,.26,1.1,0,1,0]],
-  rail:[[M.steel,.08,1.1,.08,0,.55,-.65],[M.steel,.06,.06,1.4,0,1.1,0],[M.steel,.04,.04,1.4,0,.7,0],[M.steel,.04,.04,1.4,0,.35,0]],
-  car:[[M.rust,1.3,.5,1.35,0,.5,0],[M.black,1.05,.4,.9,0,.92,-.05],[M.black,.2,.46,.46,-.62,.24,.45],[M.black,.2,.46,.46,.62,.24,.45]],
-  console:[[M.dark,1.1,.85,.6,0,.42,-.1],[M.steel,1.16,.06,.7,0,.9,-.05,.18]],
-  breaker:[[M.dark,.9,1.6,.3,0,1.2,-.5],[M.yellow,.94,.1,.32,0,2.02,-.5],[M.red,.12,.4,.14,0,1.25,-.28,.6],[M.ember,.06,.06,.02,.3,1.7,-.34]],
-  locker:[[M.teal,.9,2,.6,0,1,-.2],[M.dark,.02,1.8,.02,0,1,.11],[M.steel,.05,.2,.05,.1,1.05,.13],[M.paper,.3,.1,.01,-.22,1.6,.11]],
-  charger:[[M.dark,1.1,1.2,.7,0,.6,-.1],[M.steel,.5,.1,.5,0,1.24,0],[M.green,.3,.05,.02,0,.9,.26]],
-  book:[[M.wood,1.1,.06,.7,0,.85,0],[M.wood,.08,.84,.6,-.48,.42,0],[M.wood,.08,.84,.6,.48,.42,0],[M.paper,.5,.05,.36,0,.9,.05,.06],[M.red,.52,.03,.38,0,.875,.05,.06]],
-  morgue:[[M.steel,1.3,2.1,.9,0,1.05,-.1],...[.4,1.05,1.7].map(y=>[M.dark,1.1,.5,.04,0,y,.36]),[M.steel,1,.06,.9,0,.85,.6],[M.linen,.6,.14,.8,0,.95,.6]],
-  panel:[[M.dark,.7,.9,.22,0,1.3,-.5],[M.steel,.1,1,.1,0,.5,-.5],[M.red,.16,.16,.1,0,1.3,-.36]],
-  generatorCtl:[[M.dark,1.3,.3,1.2,0,.15,0],[M.yellow,1.2,1.2,1,0,.9,0],[M.black,.5,.4,.04,0,1,.52],[M.red,.08,.26,.08,.4,1.1,.56,.5],[M.steel,.34,1.4,.34,-.3,2.2,0]],
-  overlook:[[M.steel,.5,1.05,.4,0,.52,0],[M.paint,.9,.05,.6,0,1.1,0,.3]],
-  stairs:[[M.yellow,1.44,.12,.1,0,2.5,.62],[M.black,1.1,2.4,.1,0,1.2,.55],...[0,1,2,3].map(i=>[M.concrete,1,.16,.28,0,.1+i*.17,.66+(-i*.03)]),[M.green,.5,.14,.02,0,2.66,.64]],
-  lift:[[M.steel,1.44,2.6,.16,0,1.3,.62],[M.dark,.62,2.2,.05,-.33,1.1,.72],[M.dark,.62,2.2,.05,.33,1.1,.72],[M.yellow,1.44,.14,.2,0,2.5,.64],[M.green,.1,.1,.02,0,2.72,.72]],
-  podOpen:[[M.dark,1.1,.35,1.35,0,.18,0],[M.paint,1,.3,1.3,0,.5,0],[M.linen,.7,.1,1.1,0,.68,0],[M.teal,1.1,.1,.2,0,.72,-.6]],
-  x23bay:[[M.dark,1.2,.2,1.2,0,.1,0],[M.steel,1.2,1.6,.15,0,.9,-.55],[M.yellow,1.2,.08,.2,0,1.7,-.5],[M.green,.06,.06,.02,.4,1.3,-.46]]
-};
-const screens={console:[[0,1.28,-.28],[.86,.54],-.22],book:null,overlook:null,generatorCtl:null,charger:null};
+const M=mats;
+const screens={console:[[0,1.29,-.285],[.86,.54],-.22]};
+/** Orientation d'un objet : vers la première case libre voisine. 0 = +Z. */
+export function facing(g,n){const [x,z]=n.cell;const dirs=[[0,1,0],[1,0,Math.PI/2],[0,-1,Math.PI],[-1,0,-Math.PI/2]];return (dirs.find(([dx,dz])=>['floor','door'].includes(cellAt(g,x+dx,z+dz)?.type))??dirs[0])[2];}
 export class WorldView{
-  constructor(scene){this.scene=scene;this.group=null;this.glow=glowTexture();this.pool=[];
+  constructor(scene,kit){this.scene=scene;this.group=null;
+    /** Mobilier modélisé : nom -> {geometry, material}. Partagé entre les étages, jamais libéré. */
+    this.kit=kit;this.shared=new Set([...Object.values(mats),UNIT,CYL,...Object.values(kit).flatMap(k=>[k.geometry,k.material])]);this.glow=glowTexture();this.pool=[];
     // Nombre de lumières constant : pas de recompilation de shaders en changeant d'étage.
     for(let i=0;i<7;i++){const l=new THREE.PointLight(0xffffff,0,12,1.7);scene.add(l);this.pool.push(l);}
     this.hemi=new THREE.HemisphereLight(0xffffff,0x1a1614,.5);scene.add(this.hemi);this.sun=new THREE.DirectionalLight(0xffc9a0,0);this.sun.position.set(30,24,-14);scene.add(this.sun,this.sun.target);
     this.restore=0;this.time=0;}
-  dispose(){if(!this.group)return;this.scene.remove(this.group);const shared=new Set([...Object.values(mats),UNIT,CYL,this.glow]);
+  dispose(){if(!this.group)return;this.scene.remove(this.group);const shared=this.shared.add(this.glow);
     this.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!shared.has(o.geometry))o.geometry.dispose();for(const m of [o.material].flat().filter(Boolean))if(!shared.has(m)){for(const k of ['map','bumpMap','roughnessMap'])if(m[k]&&!shared.has(m[k]))m[k].dispose();m.dispose();}});this.group=null;}
   build(sim,quality){
     this.dispose();const g=sim.grid,def=g.def,group=this.group=new THREE.Group();this.scene.add(group);this.sim=sim;this.nodes=new Map();this.doors=[];this.arcs=[];this.fixtures=[];
@@ -111,7 +88,8 @@ export class WorldView{
     for(let d=2;d<9;d++)for(const x of [sx+d,sx-d]){for(let z=sz;z>0;z--){const a=cellAt(g,x,z);if(!a)break;if(a.type==='wall'){if([x-1,x+1].every(k=>cellAt(g,k,z)?.type==='wall'&&cellAt(g,k,z+1)?.type==='floor')){const p=center(x,z);mesh.position.set(p.x,2.25,p.z+CELL/2+.02);return;}break;}if(a.type!=='floor')break;}}
     mesh.visible=false;
   }
-  stamp(batch,model,p,yaw){for(const [mat,w,h,d,x,y,z,pitch=0,roll=0] of models[model]??[])batch.add(mat,UNIT,p.x,y,p.z,w,h,d,yaw,x,z,pitch,roll);}
+  stamp(batch,model,p,yaw){const k=this.kit[model];if(k)batch.add(k.material,k.geometry,p.x,0,p.z,1,1,1,yaw);}
+  piece(model,x=0,y=0,z=0,s=1,yaw=0){const k=this.kit[model],m=new THREE.Mesh(k.geometry,k.material);m.position.set(x,y,z);m.scale.setScalar(s);m.rotation.y=yaw;m.castShadow=m.receiveShadow=true;return m;}
   buildDoor(group,batch,g,d){
     for(const [x,z] of d.cells){
       const p=center(x,z);
@@ -120,23 +98,21 @@ export class WorldView{
       const side=cellAt(g,x-1,z)?.type==='wall'&&cellAt(g,x+1,z)?.type==='wall',yaw=side?0:Math.PI/2;
       batch.add(M.dark,UNIT,p.x,(2.25+H)/2,p.z,CELL,H-2.25,.5,yaw);batch.add(M.yellow,UNIT,p.x,2.24,p.z,CELL,.05,.54,yaw);
       for(const s of [-1,1])batch.add(M.dark,UNIT,p.x,1.12,p.z,.1,2.25,.5,yaw,s*(CELL/2-.05));
-      const leaf=new THREE.Group();const add=(mat,w,h,dd,X,Y,Z)=>{const m=new THREE.Mesh(UNIT,mat);m.scale.set(w,h,dd);m.position.set(X,Y,Z);m.castShadow=true;leaf.add(m);return m;};
-      add(M.paint,CELL-.2,2.2,.1,0,1.1,0);add(M.teal,CELL-.2,.28,.12,0,1.05,0);add(M.dark,.5,.34,.13,0,1.75,0);add(M.steel,.08,.3,.2,.42,1.05,0);
-      const light=new THREE.Mesh(UNIT,new THREE.MeshBasicMaterial());light.scale.set(.16,.05,.16);light.position.set(.42,1.3,0);leaf.add(light);
+      const leaf=new THREE.Group();leaf.add(this.piece('door'));
+      const light=new THREE.Mesh(UNIT,new THREE.MeshBasicMaterial());light.scale.set(.07,.05,.15);light.position.set(.46,1.38,0);leaf.add(light);
       leaf.rotation.y=yaw;leaf.position.set(p.x,0,p.z);group.add(leaf);this.doors.push({d,leaf,p,yaw,light,t:this.sim.open.has(d.id)?1:0});
     }
   }
-  facing(g,n){const [x,z]=n.cell;const dirs=[[0,1,0],[1,0,Math.PI/2],[0,-1,Math.PI],[-1,0,-Math.PI/2]];return (dirs.find(([dx,dz])=>['floor','door'].includes(cellAt(g,x+dx,z+dz)?.type))??dirs[0])[2];}
   buildNode(group,batch,g,n){
-    const yaw=this.facing(g,n),p=center(...n.cell),entry={n,yaw,p,objects:[]};this.nodes.set(n.id,entry);
-    if(models[n.model])this.stamp(batch,n.model==='lift'||n.model==='stairs'?n.model:n.model,p,yaw);
+    const yaw=facing(g,n),p=center(...n.cell),entry={n,yaw,p,objects:[]};this.nodes.set(n.id,entry);
+    if(!['gurney','pickup','cell'].includes(n.model))this.stamp(batch,n.model,p,yaw);
     const obj=new THREE.Group();obj.position.set(p.x,0,p.z);obj.rotation.y=yaw;group.add(obj);entry.obj=obj;
     const box=(mat,w,h,d,x,y,z)=>{const m=new THREE.Mesh(UNIT,mat);m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=true;obj.add(m);return m;};
-    if(screens[n.model]){const [pos,size,tilt]=screens[n.model];const s=new THREE.Mesh(new THREE.PlaneGeometry(...size),new THREE.MeshBasicMaterial({map:screenTexture([n.label.slice(0,26),'','> EN ATTENTE'])}));s.position.set(...pos);s.rotation.x=tilt;obj.add(s);box(M.black,size[0]+.08,size[1]+.08,.05,0,pos[1],pos[2]-.04).rotation.x=tilt;entry.screen=s;}
-    if(n.model==='podOpen'){const lid=new THREE.Group();lid.position.set(-.5,.75,0);const a=new THREE.Mesh(UNIT,M.glass);a.scale.set(1,.3,1.25);a.position.set(.5,.15,0);lid.add(a);const b=new THREE.Mesh(UNIT,M.steel);b.scale.set(1,.05,.08);b.position.set(.5,.3,.6);lid.add(b);obj.add(lid);entry.lid=lid;}
-    if(n.model==='gurney'){const t=new THREE.Group();const add=(mat,w,h,d,x,y,z)=>{const m=new THREE.Mesh(UNIT,mat);m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=true;t.add(m);};add(M.steel,.7,.05,1.3,0,.75,0);add(M.linen,.62,.12,1.2,0,.83,0);for(const x of [-.3,.3])for(const z of [-.55,.55])add(M.steel,.04,.74,.04,x,.37,z);add(M.red,.72,.03,.1,0,.9,.2);obj.add(t);entry.gurney=t;}
+    if(screens[n.model]){const [pos,size,tilt]=screens[n.model];const s=new THREE.Mesh(new THREE.PlaneGeometry(...size),new THREE.MeshBasicMaterial({map:screenTexture([n.label.slice(0,26),'','> EN ATTENTE'])}));s.position.set(...pos);s.rotation.x=tilt;obj.add(s);entry.screen=s;}
+    if(n.model==='podOpen'){const lid=new THREE.Group();lid.position.set(-.5,.75,0);const a=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,1.16,28,1,true,0,Math.PI),this.canopy??=new THREE.MeshStandardMaterial({color:0x9fcdd2,transparent:true,opacity:.24,roughness:.06,metalness:.1,side:THREE.DoubleSide,depthWrite:false,envMap:M.steel.envMap,envMapIntensity:1.4}));a.rotation.set(-Math.PI/2,0,Math.PI/2,'YXZ');a.scale.z=.62;a.position.x=.5;lid.add(a);this.shared.add(this.canopy);for(const z of [-.58,0,.58]){const r=new THREE.Mesh(new THREE.TorusGeometry(.46,.022,10,28,Math.PI),M.steel);r.scale.y=.62;r.position.set(.5,0,z);lid.add(r);}obj.add(lid);entry.lid=lid;}
+    if(n.model==='gurney'){const t=new THREE.Group();t.add(this.piece('gurney'));obj.add(t);entry.gurney=t;}
     if(n.model==='paper'){box(M.paper,.3,.01,.22,0,.02,.35);}
-    if(n.model==='pickup'||n.model==='cell'){if(n.model==='cell')this.stamp(batch,'crate',p,yaw);const y=n.model==='cell'?1.2:.16;box(n.heal?M.linen:M.yellow,.34,.2,.24,0,y,0);box(n.heal?M.red:M.green,.12,.04,.25,0,y+.1,0);entry.pick=true;}
+    if(n.model==='pickup'||n.model==='cell'){if(n.model==='cell')this.stamp(batch,'crate',p,yaw);if(n.heal)obj.add(this.piece('medkit',0,.02,.1,1,.3));else if(n.model==='cell')obj.add(this.piece('capsule',0,.64,0,2.1));else for(const [x,z] of [[-.09,0],[.07,.05],[0,-.1]])obj.add(this.piece('capsule',x,-.04,z,1,x*9));entry.pick=true;}
     if(n.model==='echo'){const pts=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(Float32Array.from({length:900},()=>0),3)),new THREE.PointsMaterial({color:0x9fd8ff,size:.05,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));const a=pts.geometry.attributes.position,r=rng(3);for(let i=0;i<300;i++){const h=r()*1.7,w=h<1.2?.32:.16;a.setXYZ(i,(r()-.5)*w*2,h,(r()-.5)*w);}obj.add(pts);}
     // Repère discret, toujours au-dessus de l'objet : lisible sans dépendre de la couleur seule.
     const mark=new THREE.Sprite(new THREE.SpriteMaterial({map:this.glow,color:n.clue?0xffe2a0:0x9fffe0,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,opacity:0}));mark.scale.setScalar(.5);const out=n.model==='lift'||n.model==='stairs'?.9:0;mark.position.set(p.x+Math.sin(yaw)*out,1.25,p.z+Math.cos(yaw)*out);group.add(mark);entry.mark=mark;

@@ -35,8 +35,8 @@ Règles de loyauté :
 2. Avant une libération, le joueur peut connaître l'effet sur les deux mesures.
 3. Le lien causal est annoncé par des faits vérifiables. Exemple du prologue : les cellules de B2 se sont ouvertes à la minute où Mara est partie.
 
-## Libérer ou maintenir **[proposition]**
-Après résolution, sauf dans le tutoriel, trois postures existent :
+## Libérer ou maintenir
+**Canon, décision de l'auteur du 2 janvier 2027.** Après résolution, sauf dans le tutoriel, trois postures existent :
 - **Libérer** : l'âme part, le lieu guérit, un verrou cède.
 - **Maintenir en connaissance de cause** : on revient, on parle, on entretient. Réversible à tout moment.
 - **Ancrer autrement** : tardif, coûteux, ouvre la fin E.
@@ -73,6 +73,12 @@ Les 200 dossiers et 60 familles du master sont un réservoir, pas un plan. Profo
 Familles d'entités : 8 à 12 dotées de règles distinctes valent mieux que 60 variantes d'apparence. Une famille n'entre en production que si l'on peut écrire sa règle en une phrase que le joueur peut vérifier.
 
 ## Questions ouvertes pour l'auteur
-1. Le maintien d'une âme entre-t-il au canon ?
-2. Les échos comptent-ils dans la restauration, ou seuls les dossiers moyens et majeurs ?
-3. Vue TPS (master) ou FPS (prologue actuel, choisi car aucun avatar animé n'existe) ?
+1. Les échos comptent-ils dans la restauration, ou seuls les dossiers moyens et majeurs ?
+2. L'apparence de 666 : le modèle actuel (androgyne, environ 1,73 m, crâne rasé) est une **[proposition]**.
+
+## Décisions prises
+| Date | Question | Décision |
+|---|---|---|
+| 2027-01-02 | Peut-on maintenir une âme ? | Oui, c'est canon. |
+| 2027-01-02 | Première ou troisième personne ? | Les deux, au choix du joueur, à tout moment. |
+| 2027-01-02 | Style des personnages | Réaliste, matériaux PBR ; pas de formes cubiques. |

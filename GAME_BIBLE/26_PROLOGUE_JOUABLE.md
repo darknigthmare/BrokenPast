@@ -52,7 +52,7 @@ Aucun verrou circulaire, tout objet atteignable et visable, les deux sorties fin
 - Réparation de l'ascenseur remplacée par le choix de B1.
 - L'Écorché est en B2 et B1 au lieu de B1 seul, pour séparer l'apprentissage de l'épreuve.
 - Mara conserve ses quatre indices, dont le badge de la morgue, ajouté pour la redondance.
-- Vue à la première personne, en attendant un avatar animé.
+- Troisième personne par défaut, première personne avec V. La caméra passe d'elle-même à la première personne dans les conduits et contre un mur ; les règles (bruit, vue, portée) sont identiques dans les deux vues.
 
 ## Plans
 `#` mur · `.` sol · `W` vitre · `n` passage bas · `1-9` portes · majuscules : interactions · `@` arrivée · `&` arrivée en sens inverse · minuscules : mobilier
