@@ -222,13 +222,13 @@ def mend(a, hole):
     return out.astype(np.float32)
 
 
-def cloth_on_skin(low, col, size):
-    """Texels de peau dont le rayon a touché un col ou une manche : ils n'ont pas la dominante rouge de la peau."""
+def cloth_on_skin(low, col, ao, size):
+    """Texels de peau dont le rayon a touché un col ou une manche : sans dominante rouge, et dans l'ombre totale du vêtement."""
     from PIL import Image, ImageDraw
     im = Image.new('L', (size, size)); d = ImageDraw.Draw(im); uv = low.data.uv_layers.active.data; flag = low.data.attributes['peau'].data
     for p in low.data.polygons:
         if flag[p.index].value: d.polygon([(uv[l].uv[0] * size, uv[l].uv[1] * size) for l in p.loop_indices], fill=1, outline=1)
-    bad = (np.asarray(im) > 0) & (col[..., 1] > col[..., 0] * .9); n = bad.sum()
+    bad = (np.asarray(im) > 0) & (col[..., 1] > col[..., 0] * .9) & (ao < .3); n = bad.sum()
     for _ in range(3): bad = bad | np.roll(bad, 1, 0) | np.roll(bad, -1, 0) | np.roll(bad, 1, 1) | np.roll(bad, -1, 1)
     print('texels textiles sur la peau', int(n)); return bad & (np.asarray(im) > 0)
 
@@ -262,13 +262,15 @@ def bake(low, highs, name, size=SIZE, cage=.02, samples=None, emissive=None):
         for nt, o, b, e in undo: nt.links.new(b.outputs[0], o.inputs[0]); nt.nodes.remove(e)
     reuse = bool(os.environ.get('REUSE')); px = lambda i: np.array(i.pixels[:], dtype=np.float32).reshape(size, size, 4)
     if reuse:   # repart de la dernière cuisson enregistrée dans CHAR_TMP
-        for k in ('color', 'normal', 'orm'): img[k] = bpy.data.images.load(f'{TMP}/{name}_{k}.png'); img[k].colorspace_settings.name = 'sRGB' if k == 'color' else 'Non-Color'
+        for k in ('color', 'normal', 'orm'): img[k] = bpy.data.images.load(f'{TMP}/{name}_{k}_brut.png'); img[k].colorspace_settings.name = 'sRGB' if k == 'color' else 'Non-Color'
     else:
         via_emission('Base Color', 'color'); via_emission('Roughness', 'rough'); via_emission('Metallic', 'metal'); run('NORMAL', 'normal', normal_space='TANGENT'); run('AO', 'ao')
         orm = np.ones((size, size, 4), np.float32); orm[..., 0] = px(img['ao'])[..., 0]; orm[..., 1] = px(img['rough'])[..., 0]; orm[..., 2] = px(img['metal'])[..., 0]
         i = img['orm'] = bpy.data.images.new(f'{name}_orm', size, size, is_data=True); i.pixels.foreach_set(orm.ravel()); i.update()
+    if not reuse:
+        for k in ('color', 'normal', 'orm'): img[k].filepath_raw = f'{TMP}/{name}_{k}_brut.png'; img[k].file_format = 'PNG'; img[k].save()
     hole = px(img['color'])[..., :3].max(-1) == 0
-    if 'peau' in low.data.attributes: hole |= cloth_on_skin(low, px(img['color']), size); low.data.attributes.remove(low.data.attributes['peau'])
+    if 'peau' in low.data.attributes: hole |= cloth_on_skin(low, px(img['color']), px(img['orm'])[..., 0], size); low.data.attributes.remove(low.data.attributes['peau'])
     for k in ('color', 'normal', 'orm'): img[k].pixels.foreach_set(mend(px(img[k]), hole).ravel()); img[k].update()
     low.data.materials.clear(); low.data.materials.append(m)
     b = t.nodes['Principled BSDF']; tex = {}
