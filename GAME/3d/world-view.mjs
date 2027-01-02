@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {CELL,props} from './level-data.mjs';
 import {center,cellAt} from './grid.mjs';
 import {wallTexture,floorTexture,screenTexture,signTexture,glowTexture,rng} from './textures.mjs';
-const H=3.1,UNIT=new THREE.BoxGeometry(1,1,1),CYL=new THREE.CylinderGeometry(.5,.5,1,14);
+const H=3.1,UNIT=new THREE.BoxGeometry(1,1,1),CYL=new THREE.CylinderGeometry(.5,.5,1,14),CHIP=new THREE.DodecahedronGeometry(1);
 const std=(color,roughness=.75,metalness=.1,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
 export const mats={
   steel:std(0x7f8b8c,.42,.75),dark:std(0x262d2f,.6,.5),paint:std(0xa9b5ae,.55,.15),teal:std(0x3c6a67,.55,.3),linen:std(0xb9b4a5,.95,0),skin:std(0x6b4a3c,.9,0),
@@ -42,7 +42,7 @@ export function facing(g,n){const [x,z]=n.cell;const dirs=[[0,1,0],[1,0,Math.PI/
 export class WorldView{
   constructor(scene,kit,skins){this.scene=scene;this.group=null;
     /** Mobilier modélisé : nom -> {geometry, material}. Partagé entre les étages, jamais libéré. */
-    this.kit=kit;this.skins=skins;this.shared=new Set([...Object.values(mats),UNIT,CYL,...Object.values(kit).flatMap(k=>[k.geometry,k.material]),...Object.values(skins).flatMap(s=>Object.values(s))]);this.glow=glowTexture();this.pool=[];
+    this.kit=kit;this.skins=skins;this.shared=new Set([...Object.values(mats),UNIT,CYL,CHIP,...Object.values(kit).flatMap(k=>[k.geometry,k.material]),...Object.values(skins).flatMap(s=>Object.values(s))]);this.glow=glowTexture();this.pool=[];
     // Nombre de lumières constant : pas de recompilation de shaders en changeant d'étage.
     for(let i=0;i<7;i++){const l=new THREE.PointLight(0xffffff,0,12,1.7);scene.add(l);this.pool.push(l);}
     this.hemi=new THREE.HemisphereLight(0xffffff,0x1a1614,.5);scene.add(this.hemi);this.sun=new THREE.DirectionalLight(0xffc9a0,0);this.sun.position.set(30,24,-14);scene.add(this.sun,this.sun.target);
@@ -87,7 +87,7 @@ export class WorldView{
         const model=props[c.prop].model,yaw=(free?.[2]??0)+(model==='rubble'||model==='car'?r()*6:model==='crate'?(r()-.5)*.5:0);this.stamp(batch,model,p,model==='rail'?0:yaw);}
       if(!sky&&c.type==='floor'&&!open(c.x,c.z-1)){ // conduites sous plafond, le long des murs nord
         batch.add(M.rust,CYL,p.x,H-.22,p.z-CELL/2+.16,.11,CELL,.11,0,0,0,0,Math.PI/2);batch.add(M.steel,CYL,p.x,H-.4,p.z-CELL/2+.11,.06,CELL,.06,0,0,0,0,Math.PI/2);if(r()<.3)batch.add(M.dark,UNIT,p.x,H-.3,p.z-CELL/2+.15,.07,.36,.3);}
-      if(c.type==='floor'&&!c.outdoor&&r()<(def.threat?.3:.16)){const a=r()*6;batch.add(r()<.5?M.paper:M.concrete,UNIT,p.x+(r()-.5),.012,p.z+(r()-.5),.1+r()*.2,.012+r()*.04,.1+r()*.16,a);}
+      if(c.type==='floor'&&!c.outdoor&&r()<(def.threat?.3:.16)){const a=r()*6,x=p.x+(r()-.5),z=p.z+(r()-.5);if(r()<.55)batch.add(M.paper,UNIT,x,.009,z,.21,.0025,.297,a);else for(let k=0;k<3;k++){const q=.012+r()*.035;batch.add(M.concrete,CHIP,x+(r()-.5)*.3,q*.3,z+(r()-.5)*.3,q,q*.7,q*.9,a+k*2);}}
     }
     for(const d of g.doors)this.buildDoor(group,batch,g,d);
     for(const n of g.nodes)this.buildNode(group,batch,g,n);

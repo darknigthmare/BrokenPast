@@ -222,6 +222,17 @@ def mend(a, hole):
     return out.astype(np.float32)
 
 
+def cloth_on_skin(low, col, size):
+    """Texels de peau dont le rayon a touché un col ou une manche : ils n'ont pas la dominante rouge de la peau."""
+    from PIL import Image, ImageDraw
+    im = Image.new('L', (size, size)); d = ImageDraw.Draw(im); uv = low.data.uv_layers.active.data; flag = low.data.attributes['peau'].data
+    for p in low.data.polygons:
+        if flag[p.index].value: d.polygon([(uv[l].uv[0] * size, uv[l].uv[1] * size) for l in p.loop_indices], fill=1, outline=1)
+    bad = (np.asarray(im) > 0) & (col[..., 1] > col[..., 0] * .9); n = bad.sum()
+    for _ in range(3): bad = bad | np.roll(bad, 1, 0) | np.roll(bad, -1, 0) | np.roll(bad, 1, 1) | np.roll(bad, -1, 1)
+    print('texels textiles sur la peau', int(n)); return bad & (np.asarray(im) > 0)
+
+
 def bake(low, highs, name, size=SIZE, cage=.02, samples=None, emissive=None):
     """Cuit couleur, normale et ORM du modèle détaillé vers `low`, puis pose un matériau glTF propre."""
     sc = bpy.context.scene; sc.render.bake.margin = 12
@@ -257,6 +268,7 @@ def bake(low, highs, name, size=SIZE, cage=.02, samples=None, emissive=None):
         orm = np.ones((size, size, 4), np.float32); orm[..., 0] = px(img['ao'])[..., 0]; orm[..., 1] = px(img['rough'])[..., 0]; orm[..., 2] = px(img['metal'])[..., 0]
         i = img['orm'] = bpy.data.images.new(f'{name}_orm', size, size, is_data=True); i.pixels.foreach_set(orm.ravel()); i.update()
     hole = px(img['color'])[..., :3].max(-1) == 0
+    if 'peau' in low.data.attributes: hole |= cloth_on_skin(low, px(img['color']), size); low.data.attributes.remove(low.data.attributes['peau'])
     for k in ('color', 'normal', 'orm'): img[k].pixels.foreach_set(mend(px(img[k]), hole).ravel()); img[k].update()
     low.data.materials.clear(); low.data.materials.append(m)
     b = t.nodes['Principled BSDF']; tex = {}
@@ -404,6 +416,7 @@ def finish(name, arm, lows, highs, cage=.012, organic=(), **kw):
     """Assemble, déplie, cuit, relie au squelette et exporte."""
     for o in lows:
         if o not in organic: unwrap(o)
+        a = o.data.attributes.new('peau', 'INT', 'FACE'); a.data.foreach_set('value', [int(o.name.startswith('peau'))] * len(o.data.polygons))
     low = join(lows, name); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.003, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
     bake(low, highs, name, cage=cage, **kw)
     for hh in highs: bpy.data.objects.remove(hh)
